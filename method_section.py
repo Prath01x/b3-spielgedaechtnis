@@ -184,3 +184,60 @@ def method_html(lang, models, expert, features, example):
 <h3>{t('s7')}</h3><div class="lead">{t('s7t')}</div>
 <div class="math">Klasse = argmin<sub>c</sub> ‖z − c<sub>c</sub>‖</div><div class="lead">{t('s7g')}</div></section>""".replace(
         "Klasse = argmin", "Klasse = argmin" if L == 0 else "class = argmin")
+
+
+POSS = {
+    "title": ("Ballbesitz × Hälfte: so wird die Klasse erkennbar", "Ball possession × half: this makes the class recognisable"),
+    "intro": ("Ballbesitz laut Expert-Analyse („red has …“ / „Possession: BLUE“) und die Hälfte, in der der Ball liegt, gegen die Klasse des "
+              "Fußballexperten. Im Spiel kommt der Ballbesitz direkt aus dem Worldstate (<code>ball_possession_fact</code>).",
+              "Ball possession according to the expert analysis (“red has …” / “Possession: BLUE”) and the half the ball is in, against the "
+              "football expert's class. In a match, possession comes directly from the world state (<code>ball_possession_fact</code>)."),
+    "head": ("<th>Ballbesitz</th><th>Ball in</th><th>n</th><th>Klassen des Fußballexperten</th>",
+             "<th>Possession</th><th>Ball in</th><th>n</th><th>Football expert's classes</th>"),
+    "poss": ({1: "Blau", -1: "Rot", 0: "unklar"}, {1: "blue", -1: "red", 0: "unclear"}),
+    "half": (("unserer Hälfte", "roter Hälfte"), ("our half", "red's half")),
+    "result": ("<b>Ergebnis:</b> Ballbesitz Rot → fast immer Verteidigung ({rd} von {rn}). Ballbesitz Blau in der roten Hälfte → immer offensiv "
+               "(Angriff oder Gegenangriff, {bo} von {bn}). Ballbesitz Blau in unserer Hälfte ist gemischt (Verteidigung, Aufbau, Zusammenballung). "
+               "Mit Ballbesitz ist die grobe Einteilung defensiv / offensiv also erkennbar; für die feinen Klassen (Aufbau vs. Zusammenballung, Angriff vs. Gegenangriff) gibt es mit 2–5 Beispielen je Klasse "
+               "noch zu wenig Daten. Vorschlag: zweistufige Äquivalenzklassen, Stufe 1 = Ballbesitz × Hälfte, Stufe 2 = Klasse des Experten, "
+               "jeweils × Spielweise (NORMAL / DRÜCKEN / SICHERN).",
+               "<b>Result:</b> red possession → almost always defence ({rd} of {rn}). Blue possession in red's half → always offensive "
+               "(attack or counterattack, {bo} of {bn}). Blue possession in our half is mixed (defence, build-up, bunching). "
+               "So with possession, the coarse split defensive / offensive is recognisable; for the fine classes (build-up vs. bunching, attack vs. counterattack) there is still too little data with "
+               "2–5 examples per class. Proposal: two-level equivalence classes, level 1 = possession × half, level 2 = the expert's class, "
+               "each × play style (NORMAL / PUSH / SECURE)."),
+}
+NAMES = ({"ANGRIFF": "Angriff", "GEGENANGRIFF": "Gegenangriff", "VERTEIDIGUNG": "Verteidigung", "SPIELAUFBAU": "Spielaufbau",
+          "ZUSAMMENBALLUNG": "Zusammenballung", "UNTER_BEDROHUNG": "unter Bedrohung"},
+         {"ANGRIFF": "attack", "GEGENANGRIFF": "counterattack", "VERTEIDIGUNG": "defence", "SPIELAUFBAU": "build-up",
+          "ZUSAMMENBALLUNG": "bunching", "UNTER_BEDROHUNG": "under threat"})
+
+
+def text_possession(text):
+    """+1 blue, -1 red, 0 unclear, from the Expert analysis written by the scenario author."""
+    import re
+    t = text.lower()
+    if re.search(r"possession: red|red (has|is on|controls|wins)|red team", t):
+        return -1
+    if re.search(r"possession: blue|blue (has|is on|controls|wins)|blue team", t):
+        return 1
+    return 0
+
+
+def possession_html(lang, items, expert):
+    import collections
+    L = 0 if lang == "de" else 1
+    cells = collections.defaultdict(collections.Counter)
+    for it in items:
+        if it["id"] in expert:
+            cells[(text_possession(it["expert"]), it["pos"]["soccer_ball"][0] >= 0)][expert[it["id"]]["klasse"]] += 1
+    rows = ""
+    for key in sorted(cells, key=lambda k: (-k[0] if k[0] else 9, k[1])):
+        c = cells[key]
+        rows += (f"<tr><td>{POSS['poss'][L][key[0]]}</td><td>{POSS['half'][L][key[1]]}</td><td>{sum(c.values())}</td><td>"
+                 + ", ".join(f"{NAMES[L][k]} {v}" for k, v in c.most_common()) + "</td></tr>")
+    red = cells[(-1, False)] + cells[(-1, True)]
+    bo = cells[(1, True)]
+    return (f'<section id="possession"><h3>{POSS["title"][L]}</h3><div class="lead">{POSS["intro"][L]}</div>'
+            f'<div class="tw"><table><tr>{POSS["head"][L]}</tr>{rows}</table></div>'
+            f'<div class="box">{POSS["result"][L].format(rd=red["VERTEIDIGUNG"], rn=sum(red.values()), bo=bo["ANGRIFF"] + bo["GEGENANGRIFF"], bn=sum(bo.values()))}</div></section>')

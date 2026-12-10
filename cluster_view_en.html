@@ -32,6 +32,7 @@ details{margin-top:8px}.math{background:var(--card);border:1px solid var(--bd);b
 (<code>ros2k_knowledge/8_C3_SOCCER_KNOWLEDGE.md</code>, principles P-C/P-A/P-D/P-T) and picks exactly one class from the prof's list:
 attack in front of the penalty area, counterattack, defence, build-up (free passing point), bunching, under threat. The match model qwen2.5:3b stays unchanged.</div>
 <div class="lead">47 of 47 situations classified · model <code>qwen3:14b</code> (local, temperature 0) · distribution: defence 29, build-up 5, attack 4, under threat 4, counterattack 3, bunching 2</div><div class="grid2"><div class="kpi"><b>-0.06</b>Agreement expert ↔ clusters A (tactic boards only)</div><div class="kpi"><b>0.05</b>Agreement expert ↔ clusters B (boards + transition moments)</div></div><div class="sub">Adjusted Rand index: 1 = same grouping, 0 = no better than chance.</div><div class="grid2"><div class="kpi"><b>60%</b>Guess the expert class from the positions (3 nearest neighbours, leave-one-out)</div><div class="kpi"><b>62%</b>always guess “defence”</div></div><div class="box"><b>Finding:</b> The position clusters and the football expert's classes hardly agree, and the 11 position features cannot guess the expert class better than “always defence”. The expert mainly judges <b>who has the ball and where play is going</b>; a snapshot of positions does not show that. Also, the data is one-sided: 29 of 47 situations are defence; attack, counterattack and bunching have only 2–5 examples each. Several boards with attacking names (attack_center, long_shot, wing_switch) are rated defence by the expert, because their own analysis says red is closer to the ball.<br><b>Proposal:</b> use the football expert's classes as the equivalence classes (the prof's terms), and add ball possession and ball direction for detection (available live in the world state: <code>ball_possession_fact</code>, <code>ball_velocity</code>).</div><details><summary>All judgements of the football expert</summary><div class="tw"><table><tr><th>Situation</th><th>Source</th><th>Class</th><th>Principles</th><th>Reason</th></tr><tr><td>attack_center</td><td>tactic board</td><td><b>defence</b></td><td>P-D1, P-D2, P-D6</td><td>Red has the ball in their half and is moving toward the blue goal, with blue players needing to position between the ball and their own goal to defend.</td></tr><tr><td>attack_wing</td><td>tactic board</td><td><b>attack</b></td><td>P-A7, P-C3</td><td>Blue attacks from the left wing with a narrow shooting angle, and the ball is deep in red&#x27;s half.</td></tr><tr><td>contain_delay</td><td>tactic board</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has possession in midfield and is pressing toward Blue&#x27;s goal; Blue must zone-defend and hold positions between the ball and own goal.</td></tr><tr><td>deep_cross</td><td>tactic board</td><td><b>defence</b></td><td>P-D6a, P-D1, P-D3</td><td>Red has the ball in their half and is preparing to cross, with two defenders targeting the goal posts; blue is defending and must block the shot and prevent the cross from being successful.</td></tr><tr><td>def_transition</td><td>tactic board</td><td><b>defence</b></td><td>P-D4, P-D1, P-D5</td><td>Red has the ball in their half, and blue is outnumbered and out of position with their bots far from the ball and goal.</td></tr><tr><td>default</td><td>tactic board</td><td><b>build-up</b></td><td>P-C1, P-C2, P-A3</td><td>Ball is in midfield (0.0, 0.0), both teams are equidistant and in their own halves — blue builds play with central control and spacing.</td></tr><tr><td>defensive_crisis</td><td>tactic board</td><td><b>under threat</b></td><td>P-D3, P-D6a</td><td>Red_1 is on the ball and positioned to shoot directly at the goal, with blue_1 (the goalie) being 0.9m away and blue_2 0.6m away — blue is outnumbered and out of position near the goal.</td></tr><tr><td>fast_counter</td><td>tactic board</td><td><b>build-up</b></td><td>P-A1, P-A2, P-D4</td><td>Blue has possession in its own half with blue_1 near the ball and free time to act, while red_2 and red_3 are far upfield and out of reach, creating a clear opportunity to build up play.</td></tr><tr><td>goalie_distribution</td><td>tactic board</td><td><b>build-up</b></td><td>P-A3, P-C2</td><td>Blue has possession in its own half with blue_1 on the ball, and blue_2 is unmarked on the left wing — a free pass option is available for building play.</td></tr><tr><td>high_line</td><td>tactic board</td><td><b>defence</b></td><td>P-D1, P-D6, P-D4</td><td>Red has the ball in blue&#x27;s half, and blue must reorganize to prevent a counterattack, requiring zone defense and deep cover.</td></tr><tr><td>long_shot</td><td>tactic board</td><td><b>defence</b></td><td>P-D1, P-D4</td><td>Red has possession in their half with a clear shot on goal; blue bots are positioned on their own goal line, needing to close the distance to challenge.</td></tr><tr><td>overload</td><td>tactic board</td><td><b>attack</b></td><td>P-A5, P-A3b, P-C1</td><td>Blue has a numbers advantage near the ball (2v1) in red&#x27;s half, and the ball is positioned centrally, allowing for a direct attack toward the red goal.</td></tr><tr><td>possession_lost</td><td>tactic board</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in their half and is advancing toward the blue goal, while blue&#x27;s bots are out of position and the goalie is far from the action.</td></tr><tr><td>pressing_trap</td><td>tactic board</td><td><b>under threat</b></td><td>P-A8, P-D1, P-T2</td><td>Blue_1 is under pressure from red_1 and red_2, and red_3 blocks passing lanes, creating a dangerous situation near the blue goal.</td></tr><tr><td>wing_switch</td><td>tactic board</td><td><b>defence</b></td><td>P-D1, P-D2, P-D6</td><td>Red has the ball in midfield and is advancing toward the blue goal, with blue players positioned to block passing lanes and defend the goal.</td></tr><tr><td>U000</td><td>transition moment</td><td><b>counterattack</b></td><td>P-T1, P-A3b, P-A7</td><td>Blue has just won the ball in the opponent&#x27;s half with blue_2 closest to the ball, and there is open space toward the RED goal for a fast counterattack.</td></tr><tr><td>U001</td><td>transition moment</td><td><b>counterattack</b></td><td>P-T1, P-A3b, P-A7</td><td>Blue has just won the ball in the opponent&#x27;s half with a clear path to the goal, and there is open space for a fast counterattack.</td></tr><tr><td>U002</td><td>transition moment</td><td><b>counterattack</b></td><td>P-T1, P-A3b, P-A7</td><td>Blue has just won the ball in the opponent&#x27;s half with blue_2 closest to the ball, and there is open space toward the RED goal for a fast counterattack.</td></tr><tr><td>U003</td><td>transition moment</td><td><b>attack</b></td><td>P-A3b, P-C1</td><td>The ball is deep in the opponent&#x27;s half (X=4.4), and blue_2 is the closest blue bot (0.4m) with possession. This aligns with an attacking situation where the ball is in the opponent&#x27;s half and blue has control.</td></tr><tr><td>U004</td><td>transition moment</td><td><b>defence</b></td><td>P-D5, P-D4, P-D1</td><td>Blue is outnumbered near the ball (1 blue vs 2 red within 2m) and must defend against a red attack in their own half.</td></tr><tr><td>U005</td><td>transition moment</td><td><b>defence</b></td><td>P-D5, P-D1, P-D3</td><td>Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball (2 red vs 1 blue within 2m), requiring defensive positioning between the ball and the goal.</td></tr><tr><td>U007</td><td>transition moment</td><td><b>attack</b></td><td>P-A3b, P-C1</td><td>The ball is in the opponent&#x27;s half near the goal, and blue has possession with a bot (blue_2) close to the ball, indicating an attacking situation.</td></tr><tr><td>U008</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball. Blue must zone-defend and position bots between the ball and their own goal, with deep cover ready to intercept a potential counterattack.</td></tr><tr><td>U009</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure.</td></tr><tr><td>U010</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in Blue&#x27;s half near the Blue goal, and Blue is outnumbered and out of position, indicating a defensive situation.</td></tr><tr><td>U011</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the goal with no deep cover positioned to intercept a potential counterattack.</td></tr><tr><td>U012</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure.</td></tr><tr><td>U013</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure.</td></tr><tr><td>U014</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure.</td></tr><tr><td>U015</td><td>transition moment</td><td><b>under threat</b></td><td>P-D4, P-D2, P-D1</td><td>Blue is outnumbered near the ball (1 red vs 0 blue within 2m), and the goalie is far from the action, leaving the goal vulnerable to a fast counterattack.</td></tr><tr><td>U016</td><td>transition moment</td><td><b>under threat</b></td><td>P-D5, P-D4, P-D3</td><td>Blue is outnumbered near its own goal, with red_3 closest to the ball and red having a numbers advantage, while blue_1 is far from the ball and the goal.</td></tr><tr><td>U017</td><td>transition moment</td><td><b>defence</b></td><td>P-D4, P-D1, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue&#x27;s goalie is far from the action, indicating a defensive situation where Blue must position itself between the ball and its own goal.</td></tr><tr><td>U018</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning bots between the ball and own goal.</td></tr><tr><td>U019</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning bots between the ball and own goal.</td></tr><tr><td>U020</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in Blue&#x27;s half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning deep cover.</td></tr><tr><td>U021</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the goal with no deep cover positioned to intercept a potential counterattack.</td></tr><tr><td>U022</td><td>transition moment</td><td><b>bunching</b></td><td>P-C2, P-C2a, P-D5</td><td>Blue_1 and blue_2 are only 0.4 m apart, which causes tactical congestion and limits the options, while the ball is in blue's half and controlled by blue.</td></tr><tr><td>U023</td><td>transition moment</td><td><b>bunching</b></td><td>P-C2, P-C2a, P-D5</td><td>Blue_2 and blue_3 are only 0.4 m apart, which causes tactical congestion and limits the options, while the ball is in blue's half and controlled by blue.</td></tr><tr><td>U024</td><td>transition moment</td><td><b>build-up</b></td><td>P-C2, P-A5</td><td>Blue has possession in its own half with a numbers advantage near the ball, but blue_2 and blue_3 are clustered, limiting options for play progression.</td></tr><tr><td>U025</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D5, P-D4</td><td>Blue defends in its own half as red has the ball near the blue goal, and blue players must position between the ball and their own goal.</td></tr><tr><td>U026</td><td>transition moment</td><td><b>defence</b></td><td>P-D5, P-D4, P-D1</td><td>Blue defends in its own half as red has the ball near the blue goal, and blue is outnumbered in the critical area.</td></tr><tr><td>U027</td><td>transition moment</td><td><b>build-up</b></td><td>P-A5, P-A3</td><td>Blue has possession in its own half with a numbers advantage and a free teammate (blue_3) positioned to receive a pass.</td></tr><tr><td>U028</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Blue defends against a red attack in its own half, with the ball near the Blue goal and Red in a better position to attack.</td></tr><tr><td>U029</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball near its own goal.</td></tr><tr><td>U030</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure.</td></tr><tr><td>U031</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D4, P-D5</td><td>Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball deep in its own half.</td></tr><tr><td>U032</td><td>transition moment</td><td><b>defence</b></td><td>P-D1, P-D5, P-D4</td><td>Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball deep in its own half.</td></tr></table></div></details>
+<section id="possession"><h3>Ball possession × half: this makes the class recognisable</h3><div class="lead">Ball possession according to the expert analysis (“red has …” / “Possession: BLUE”) and the half the ball is in, against the football expert's class. In a match, possession comes directly from the world state (<code>ball_possession_fact</code>).</div><div class="tw"><table><tr><th>Possession</th><th>Ball in</th><th>n</th><th>Football expert's classes</th></tr><tr><td>blue</td><td>our half</td><td>10</td><td>defence 6, bunching 2, build-up 2</td></tr><tr><td>blue</td><td>red's half</td><td>6</td><td>attack 3, counterattack 3</td></tr><tr><td>red</td><td>our half</td><td>15</td><td>defence 13, under threat 2</td></tr><tr><td>red</td><td>red's half</td><td>4</td><td>defence 4</td></tr><tr><td>unclear</td><td>our half</td><td>4</td><td>build-up 2, under threat 1, defence 1</td></tr><tr><td>unclear</td><td>red's half</td><td>8</td><td>defence 5, attack 1, build-up 1, under threat 1</td></tr></table></div><div class="box"><b>Result:</b> red possession → almost always defence (17 of 19). Blue possession in red's half → always offensive (attack or counterattack, 6 of 6). Blue possession in our half is mixed (defence, build-up, bunching). So with possession, the coarse split defensive / offensive is recognisable; for the fine classes (build-up vs. bunching, attack vs. counterattack) there is still too little data with 2–5 examples per class. Proposal: two-level equivalence classes, level 1 = possession × half, level 2 = the expert's class, each × play style (NORMAL / PUSH / SECURE).</div></section>
 
 <h2>Step 2A · tactic boards only · 3 classes</h2>
 <div class="lead">The prof's basis. Ward clustering, k by silhouette (k=2: 0.22, k=3: 0.214, k=4: 0.195, k=5: 0.198, k=6: 0.208, k=7: 0.205, k=8: 0.197).</div>
@@ -40,7 +41,7 @@ attack in front of the penalty area, counterattack, defence, build-up (free pass
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T13:54:08.362801</dc:date>
+    <dc:date>2026-12-10T14:14:57.291902</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -828,12 +829,12 @@ z
     <g id="ytick_1">
      <g id="line2d_1">
       <defs>
-       <path id="m1fa32026ec" d="M 0 0 
+       <path id="mcad7a3f126" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#m1fa32026ec" x="44.66" y="140.480399" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mcad7a3f126" x="44.66" y="140.480399" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_16">
@@ -869,7 +870,7 @@ z
     <g id="ytick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#m1fa32026ec" x="44.66" y="115.835488" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mcad7a3f126" x="44.66" y="115.835488" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_17">
@@ -908,7 +909,7 @@ z
     <g id="ytick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#m1fa32026ec" x="44.66" y="91.190576" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mcad7a3f126" x="44.66" y="91.190576" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_18">
@@ -942,7 +943,7 @@ z
     <g id="ytick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#m1fa32026ec" x="44.66" y="66.545665" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mcad7a3f126" x="44.66" y="66.545665" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_19">
@@ -987,7 +988,7 @@ z
     <g id="ytick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#m1fa32026ec" x="44.66" y="41.900754" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mcad7a3f126" x="44.66" y="41.900754" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_20">
@@ -1041,7 +1042,7 @@ z
     <g id="ytick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#m1fa32026ec" x="44.66" y="17.255842" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#mcad7a3f126" x="44.66" y="17.255842" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_21">
@@ -1156,76 +1157,76 @@ z
 L 89.514 111.097006 
 L 119.416667 111.097006 
 L 119.416667 140.480399 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 59.611333 140.480399 
 L 59.611333 89.081289 
 L 104.465333 89.081289 
 L 104.465333 111.097006 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 239.027333 140.480399 
 L 239.027333 121.063455 
 L 268.93 121.063455 
 L 268.93 140.480399 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 209.124667 140.480399 
 L 209.124667 101.114191 
 L 253.978667 101.114191 
 L 253.978667 121.063455 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 179.222 140.480399 
 L 179.222 92.479702 
 L 231.551667 92.479702 
 L 231.551667 101.114191 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 149.319333 140.480399 
 L 149.319333 78.961275 
 L 205.386833 78.961275 
 L 205.386833 92.479702 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 82.038333 89.081289 
 L 82.038333 64.006182 
 L 177.353083 64.006182 
 L 177.353083 78.961275 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
    </g>
    <g id="LineCollection_2">
     <path d="M 358.638 140.480399 
 L 358.638 111.320554 
 L 388.540667 111.320554 
 L 388.540667 140.480399 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 328.735333 140.480399 
 L 328.735333 102.392784 
 L 373.589333 102.392784 
 L 373.589333 111.320554 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 448.346 140.480399 
 L 448.346 118.658748 
 L 478.248667 118.658748 
 L 478.248667 140.480399 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 418.443333 140.480399 
 L 418.443333 98.264644 
 L 463.297333 98.264644 
 L 463.297333 118.658748 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 351.162333 102.392784 
 L 351.162333 75.363298 
 L 440.870333 75.363298 
 L 440.870333 98.264644 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
    </g>
    <g id="LineCollection_3">
     <path d="M 298.832667 140.480399 
 L 298.832667 47.280917 
 L 396.016333 47.280917 
 L 396.016333 75.363298 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 129.695708 64.006182 
 L 129.695708 16.975257 
 L 347.4245 16.975257 
 L 347.4245 47.280917 
-" clip-path="url(#pfaa21fb3e6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p58f9d8b7bf)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
    </g>
    <g id="patch_3">
     <path d="M 44.66 140.480399 
@@ -1240,7 +1241,7 @@ L 493.2 140.480399
   </g>
  </g>
  <defs>
-  <clipPath id="pfaa21fb3e6">
+  <clipPath id="p58f9d8b7bf">
    <rect x="44.66" y="10.8" width="448.54" height="129.680399"/>
   </clipPath>
  </defs>
@@ -1255,7 +1256,7 @@ L 493.2 140.480399
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-10T13:54:08.515229</dc:date>
+    <dc:date>2026-12-10T14:14:57.432464</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -2674,12 +2675,12 @@ z
     <g id="ytick_1">
      <g id="line2d_1">
       <defs>
-       <path id="mb7d6d714f2" d="M 0 0 
+       <path id="m939185d9d3" d="M 0 0 
 L -3.5 0 
 " style="stroke: #000000; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mb7d6d714f2" x="44.66" y="140.480399" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m939185d9d3" x="44.66" y="140.480399" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_48">
@@ -2692,7 +2693,7 @@ L -3.5 0
     <g id="ytick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#mb7d6d714f2" x="44.66" y="98.893427" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m939185d9d3" x="44.66" y="98.893427" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_49">
@@ -2705,7 +2706,7 @@ L -3.5 0
     <g id="ytick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#mb7d6d714f2" x="44.66" y="57.306454" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m939185d9d3" x="44.66" y="57.306454" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_50">
@@ -2719,7 +2720,7 @@ L -3.5 0
     <g id="ytick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#mb7d6d714f2" x="44.66" y="15.719482" style="stroke: #000000; stroke-width: 0.8"/>
+       <use xlink:href="#m939185d9d3" x="44.66" y="15.719482" style="stroke: #000000; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_51">
@@ -2801,240 +2802,240 @@ z
 L 83.687405 131.512733 
 L 99.298368 131.512733 
 L 99.298368 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 68.076443 140.480399 
 L 68.076443 128.176147 
 L 91.492887 128.176147 
 L 91.492887 131.512733 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 52.465481 140.480399 
 L 52.465481 122.558075 
 L 79.784665 122.558075 
 L 79.784665 128.176147 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 146.131254 140.480399 
 L 146.131254 131.783047 
 L 161.742216 131.783047 
 L 161.742216 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 130.520292 140.480399 
 L 130.520292 129.569226 
 L 153.936735 129.569226 
 L 153.936735 131.783047 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 114.90933 140.480399 
 L 114.90933 122.057676 
 L 142.228514 122.057676 
 L 142.228514 129.569226 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
     <path d="M 66.125073 122.558075 
 L 66.125073 105.758726 
 L 128.568922 105.758726 
 L 128.568922 122.057676 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
    </g>
    <g id="LineCollection_2">
     <path d="M 177.353178 140.480399 
 L 177.353178 124.944518 
 L 192.964141 124.944518 
 L 192.964141 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 224.186065 140.480399 
 L 224.186065 133.196028 
 L 239.797027 133.196028 
 L 239.797027 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 255.407989 140.480399 
 L 255.407989 130.643218 
 L 271.018951 130.643218 
 L 271.018951 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 231.991546 133.196028 
 L 231.991546 123.922194 
 L 263.21347 123.922194 
 L 263.21347 130.643218 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 208.575103 140.480399 
 L 208.575103 121.116301 
 L 247.602508 121.116301 
 L 247.602508 123.922194 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 185.15866 124.944518 
 L 185.15866 99.208329 
 L 228.088806 99.208329 
 L 228.088806 121.116301 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 302.240876 140.480399 
 L 302.240876 123.744644 
 L 317.851838 123.744644 
 L 317.851838 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 286.629914 140.480399 
 L 286.629914 103.702053 
 L 310.046357 103.702053 
 L 310.046357 123.744644 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 333.4628 140.480399 
 L 333.4628 121.780722 
 L 349.073762 121.780722 
 L 349.073762 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 364.684725 140.480399 
 L 364.684725 126.980487 
 L 380.295687 126.980487 
 L 380.295687 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 411.517611 140.480399 
 L 411.517611 133.737625 
 L 427.128573 133.737625 
 L 427.128573 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 395.906649 140.480399 
 L 395.906649 131.74015 
 L 419.323092 131.74015 
 L 419.323092 133.737625 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 442.739535 140.480399 
 L 442.739535 135.951724 
 L 458.350498 135.951724 
 L 458.350498 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 489.572422 140.480399 
 L 489.572422 134.996361 
 L 505.183384 134.996361 
 L 505.183384 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 473.96146 140.480399 
 L 473.96146 131.11149 
 L 497.377903 131.11149 
 L 497.377903 134.996361 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 450.545016 135.951724 
 L 450.545016 130.058136 
 L 485.669681 130.058136 
 L 485.669681 131.11149 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 407.614871 131.74015 
 L 407.614871 119.506915 
 L 468.107349 119.506915 
 L 468.107349 130.058136 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 372.490206 126.980487 
 L 372.490206 107.5392 
 L 437.86111 107.5392 
 L 437.86111 119.506915 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 341.268281 121.780722 
 L 341.268281 91.703422 
 L 405.175658 91.703422 
 L 405.175658 107.5392 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 298.338135 103.702053 
 L 298.338135 85.291798 
 L 373.221969 85.291798 
 L 373.221969 91.703422 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
     <path d="M 206.623733 99.208329 
 L 206.623733 74.164204 
 L 335.780052 74.164204 
 L 335.780052 85.291798 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
    </g>
    <g id="LineCollection_3">
     <path d="M 520.794346 140.480399 
 L 520.794346 129.883757 
 L 536.405308 129.883757 
 L 536.405308 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 567.627233 140.480399 
 L 567.627233 123.338675 
 L 583.238195 123.338675 
 L 583.238195 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 552.016271 140.480399 
 L 552.016271 118.960275 
 L 575.432714 118.960275 
 L 575.432714 123.338675 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 528.599827 129.883757 
 L 528.599827 111.296866 
 L 563.724492 111.296866 
 L 563.724492 118.960275 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 614.460119 140.480399 
 L 614.460119 131.969593 
 L 630.071081 131.969593 
 L 630.071081 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 598.849157 140.480399 
 L 598.849157 122.046987 
 L 622.2656 122.046987 
 L 622.2656 131.969593 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 645.682044 140.480399 
 L 645.682044 116.882693 
 L 661.293006 116.882693 
 L 661.293006 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 610.557379 122.046987 
 L 610.557379 109.008689 
 L 653.487525 109.008689 
 L 653.487525 116.882693 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
     <path d="M 546.16216 111.296866 
 L 546.16216 85.384942 
 L 632.022452 85.384942 
 L 632.022452 109.008689 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
    </g>
    <g id="LineCollection_4">
     <path d="M 692.51493 140.480399 
 L 692.51493 127.848779 
 L 708.125892 127.848779 
 L 708.125892 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
     <path d="M 754.958779 140.480399 
 L 754.958779 116.17269 
 L 770.569741 116.17269 
 L 770.569741 140.480399 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
     <path d="M 739.347817 140.480399 
 L 739.347817 107.316348 
 L 762.76426 107.316348 
 L 762.76426 116.17269 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
     <path d="M 723.736854 140.480399 
 L 723.736854 104.956711 
 L 751.056038 104.956711 
 L 751.056038 107.316348 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
     <path d="M 700.320411 127.848779 
 L 700.320411 100.331645 
 L 737.396446 100.331645 
 L 737.396446 104.956711 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
    </g>
    <g id="LineCollection_5">
     <path d="M 676.903968 140.480399 
 L 676.903968 66.706997 
 L 718.858429 66.706997 
 L 718.858429 100.331645 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 589.092306 85.384942 
 L 589.092306 45.792618 
 L 697.881198 45.792618 
 L 697.881198 66.706997 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 271.201892 74.164204 
 L 271.201892 33.188902 
 L 643.486752 33.188902 
 L 643.486752 45.792618 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
     <path d="M 97.346997 105.758726 
 L 97.346997 16.975257 
 L 457.344322 16.975257 
 L 457.344322 33.188902 
-" clip-path="url(#p77c76b8ea6)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+" clip-path="url(#p76d35f170d)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
    </g>
    <g id="patch_3">
     <path d="M 44.66 140.480399 
@@ -3049,7 +3050,7 @@ L 778.375222 140.480399
   </g>
  </g>
  <defs>
-  <clipPath id="p77c76b8ea6">
+  <clipPath id="p76d35f170d">
    <rect x="44.66" y="10.8" width="733.715222" height="129.680399"/>
   </clipPath>
  </defs>

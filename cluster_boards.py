@@ -420,7 +420,9 @@ def write_page(result, models, expert, det):
                     f'<div class="sub">Spielstand: {", ".join(f"{k} {v}" for k, v in states.items())} · Spielweise: '
                     f'{", ".join(f"{k} {v}" for k, v in result["styles"].items())}</div>')
 
-    from method_section import method_html
+    from method_section import method_html, possession_html
+    poss_de = possession_html("de", B["items"], expert) if expert else ""
+    poss_en = possession_html("en", B["items"], expert) if expert else ""
     method_de = method_html("de", models, expert, FEATURES, "attack_center")
     method_en = method_html("en", models, expert, FEATURES, "attack_center")
     page = f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -457,6 +459,7 @@ details{{margin-top:8px}}.math{{background:var(--card);border:1px solid var(--bd
 (<code>ros2k_knowledge/8_C3_SOCCER_KNOWLEDGE.md</code>, Prinzipien P-C/P-A/P-D/P-T) und wählt genau eine Klasse aus Ihrer Liste:
 Angriff vor dem Strafraum, Gegenangriff, Verteidigung, Spielaufbau (freier Passpunkt), Zusammenballung, unter Bedrohung. Das Match-Modell qwen2.5:3b bleibt unverändert.</div>
 {expert_html}
+{poss_de}
 
 <h2>Schritt 2A · nur Taktiktafeln · {A["k"]} Klassen</h2>
 <div class="lead">Ihre Basis. Ward-Clustering, k nach Silhouette ({sil(A)}).</div>
@@ -480,7 +483,7 @@ Kann es Taktiktafeln mit Spielstand und Restzeit geben (für DRÜCKEN / SICHERN)
         f.write(page)
     from page_en import to_english
     to_english(os.path.join(HERE, "cluster_view.html"), os.path.join(HERE, "cluster_view_en.html"),
-               [(method_de, method_en), ("→ Methode: so wird gerechnet", "→ Method: how the math works")])
+               [(method_de, method_en), (poss_de, poss_en), ("→ Methode: so wird gerechnet", "→ Method: how the math works")])
 
 
 
