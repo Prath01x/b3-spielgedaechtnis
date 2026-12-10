@@ -1,0 +1,50 @@
+# B3 – Spielgedächtnis / situationsabhängige Few-Shot-Samples
+
+Advanced Robotics WS 26/27, HS Kaiserslautern (Prof. Adrian Müller) · Pratham Malhotra
+Works with the R-ZWEI KICKERS repo [R2K-HSL](https://github.com/AK-Smart-Machines-HS-KL/R2K-HSL) (ROS2K, `core/src`).
+Temporary repo until the code moves into the KICKERS git.
+
+## Plan (agreed with the prof on 26.11.)
+1. **Klassifikation**: equivalence classes of game situations via cluster analysis of the tactic boards
+   (ground truth), checked by a football expert. Game state (Spielstand, Restzeit) as context.
+2. **Few-Shot-Samples**: 1–2 samples per class.
+3. **Dependency**: the prof's revised 18 tactic boards and his baseline.
+4. **Optimisation**: beat the baseline by rating samples good/bad and swapping them dynamically (RAG at the end).
+
+Qwen (qwen2.5:3b) and the simulation stay unchanged.
+
+## Status (09.12.)
+| Step | File | Status |
+|---|---|---|
+| Ground truth of 15 tactic boards + 32 Umschaltmomente (3vs3) | `cluster_boards.py` → `results/ground_truth.csv` | first version |
+| Cluster analysis (11 position features, Ward, silhouette) | `cluster_boards.py` → `results/clusters.json`, `cluster_view.html` | 5 classes, silhouette 0.30 |
+| Expert check / naming of the classes | `cluster_view.html` | open (prof) |
+| Detection: class of the current situation + game state | `cluster_boards.py` → `results/detection.csv` | prototype on a 10-min match |
+| Rerun with the 18 revised boards | – | waiting for the boards |
+
+## Files
+| File | What it does |
+|---|---|
+| `cluster_boards.py` | Classification card: ground truth, clustering, detection, writes `cluster_view.html` |
+| `game_memory.py` | Shared helpers: load test cases, position distance, retrieval, sample format |
+| `b3_memory_hook.py` | Live hook for the evaluator: swaps the most similar case into the samples (leave-one-out, goalie check) |
+| `repo_patch/r2k_evaluator_memory_hook.patch` | The 19-line change to `r2k_evaluator.py` that calls the hook (only active with `R2K_MEMORY=1`) |
+| `demo.py`, `show_prompt.py`, `control.py`, `repeat.py` | First demo (26.11.): same prompt as the evaluator, with/without memory |
+| `harvest.py` | Prototype: rate logged decisions good/bad (for the optimisation step) |
+| `make_view.py`, `make_replay.py` | Generate `demo_view.html` and the match replays |
+| `b3_plan_en.html`, `b3_plan.html` | Plan page from the first demo |
+| `kpis_match_*` | KPIs from `src/tools/analyze_trace.py` (baseline 600 s, memory v1) |
+| `old/` | First demo version |
+
+## Run (WSL, with R2K-HSL in `/root/R2K-HSL`)
+```bash
+python3 cluster_boards.py            # k chosen by silhouette (3..7)
+python3 cluster_boards.py --k 5 --match <RUN_ID>
+```
+`R2K_SRC` overrides the repo path (default `/root/R2K-HSL/core/src`).
+
+Memory hook in a match (optional):
+```bash
+cd /root/R2K-HSL && git apply /path/to/repo_patch/r2k_evaluator_memory_hook.patch
+R2K_MEMORY=1 R2K_MEMORY_DIR=/path/to/this/repo <start match as usual>
+```

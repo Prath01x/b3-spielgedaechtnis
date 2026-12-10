@@ -1,0 +1,60 @@
+B3 - Spielgedaechtnis | 15 Testcases | Log: llm_trace_3vs3_attack_center_strat_aggro_20261112_164104.jsonl | Entscheidung 2
+
+[LAGE]
+  soccer_ball  ( -2.2,  -0.5)
+  blue_1       ( -4.2,  -0.0)
+  blue_2       ( -0.5,   1.2)
+  blue_3       ( -0.5,  -1.2)
+  red_1        ( -0.7,  -0.2)
+  red_2        (  0.4,   1.5)
+  red_3        (  4.3,  -0.3)
+
+[R] RETRIEVE: aehnlichste Faelle
+  1. 3vs3_default               Abstand 1.19 m
+  2. 3vs3_goalie_distribution   Abstand 1.29 m
+  3. 3vs3_possession_lost       Abstand 1.33 m
+  Oracle: Standard kickoff. blue_2 advances toward the ball at center. blue_3 holds midfield. blue_1 on the goal line. Contest possession at midfield.
+
+[A] AUGMENT: dieses Sample kommt in den Prompt
+
+  --- EXAMPLE: RETRIEVED CASE 3VS3_DEFAULT ---
+  INPUT: {"soccer_ball": {"x": 0.0, "y": 0.0}, "blue_1": {"x": -4.2, "y": 0.0}, "blue_2": {"x": -1.5, "y": 1.5}, "blue_3": {"x": -1.5, "y": -1.5}, "red_1": {"x": 4.2, "y": 0.0}, "red_2": {"x": 1.5, "y": 1.5}, "red_3": {"x": 1.5, "y": -1.5}}
+  OUTPUT: {
+    "assignments": {
+      "blue_1": {
+        "role": "goalie",
+        "action": "Move",
+        "x": -4.0,
+        "y": 0.0
+      },
+      "blue_2": {
+        "role": "attacker",
+        "action": "Move",
+        "x": -0.3,
+        "y": 0.3
+      },
+      "blue_3": {
+        "role": "defender",
+        "action": "Move",
+        "x": -0.5,
+        "y": -0.5
+      }
+    }
+  }
+
+  ohne Gedaechtnis: 8 feste Samples | mit: 4 feste + 1 abgerufenes
+  Prompt ohne Gedaechtnis identisch mit dem echten Match: ja
+
+[G] GENERATE: Antwort des 3B-Modells
+  im echten Match am 12.11. (aus dem Log)
+    blue_1: Move to (-4.2, -0.5), 0.5 m
+    blue_2: Move to (-0.5, 0.0), 1.2 m
+    blue_3: Move to (-0.5, -1.0), 0.2 m
+  ohne Gedaechtnis (2842 Token, 6.5 s)
+    blue_1: Move to (-4.2, -0.5), 0.5 m
+    blue_2: Move to (-0.5, 0.0), 1.2 m
+    blue_3: Move to (-0.5, -1.0), 0.2 m
+  mit Gedaechtnis (2067 Token, 7.7 s)
+    blue_1: Kick
+    blue_2: Move to (-0.5, 0.7), 0.5 m
+    blue_3: Move to (-0.5, -0.7), 0.5 m

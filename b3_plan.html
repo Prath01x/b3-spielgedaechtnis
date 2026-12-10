@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B3 Spielgedächtnis</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--mu:#6b6a65;--bd:#dedcd4;--blue:#2f7fd1;--blue-bg:#e8f1fb;--red:#c94040;--red-bg:#fbeaea;--amb:#c77d0a;--amb-bg:#fdf3e1;--grn:#3b7d23;--grn-bg:#eaf3e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1e1d;--card:#2a2928;--tx:#f0eee6;--mu:#a8a69e;--bd:#45443f;--blue-bg:#1d2e40;--red-bg:#3d2222;--amb-bg:#3b2f17;--grn-bg:#24331d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:28px;margin:0}
+h2{font-size:21px;margin:36px 0 6px}
+.lead{color:var(--mu);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
+.flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.step b{font-size:15px}.step span{color:var(--mu)}
+.n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--bd)}
+.done .n{background:var(--grn);color:#fff}.now .n{background:var(--blue);color:#fff}.open .n{background:var(--bd)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;margin-top:auto;width:fit-content}
+.done .tag{background:var(--grn-bg);color:var(--grn)}.now .tag{background:var(--blue-bg);color:var(--blue)}.open .tag{background:var(--bg);color:var(--mu);border:1px solid var(--bd)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:500}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.bad{color:var(--red);font-weight:600}.good{color:var(--grn);font-weight:600}
+.box{border-left:4px solid var(--amb);background:var(--amb-bg);padding:10px 14px;border-radius:0;margin-top:12px}
+.box.blue{border-color:var(--blue);background:var(--blue-bg)}
+.box.red{border-color:var(--red);background:var(--red-bg)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:0 4px}
+ol,ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+.q{counter-reset:q;list-style:none;padding:0}.q li{counter-increment:q;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px 10px 48px;position:relative;margin:8px 0}
+.q li::before{content:counter(q);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+.foot{color:var(--mu);font-size:13px;margin-top:36px}
+</style>
+</head>
+<body><main>
+
+<h1>B3 · Spielgedächtnis per RAG</h1>
+<div class="lead">Pratham Malhotra (889343) · Advanced Robotics · Stand 26.11.2026 · R-ZWEI KICKERS / ROS2K</div>
+
+<div class="card"><b>Kernidee in einem Satz:</b> Die 3B-KI sieht im Spiel immer dieselben 8 Few-Shot-Samples.
+Das Spielgedächtnis wählt stattdessen pro Entscheidung das <b>passende</b> Sample aus einer großen, geprüften Bibliothek –
+und die Bibliothek füllt sich <b>selbst</b> aus guten Entscheidungen eigener Spiele.</div>
+
+<h2>1 · Ausgangslage im Repository</h2>
+<div class="grid">
+  <div class="card"><b>Dynamic Prompt Injection</b><br><span class="lead">Der Evaluator (<code>_assemble_prompt</code>) baut den Systemprompt aus Fragmenten: header, rules_core, rules_3vs3, samples_3vs3. Gewechselt wird nur nach Spielstatus.</span></div>
+  <div class="card"><b>8 feste Few-Shot-Samples</b><br><span class="lead">Bei Status <code>playing</code> immer dieselben 8 (2.842 Token). Im Testspiel 12.11.: alle 5 Entscheidungen mit identischem Prompt-Hash.</span></div>
+  <div class="card"><b>Szenarien / Testfälle</b><br><span class="lead">15 × 3vs3 mit <code>analysis.md</code> (Expert, Oracle, Output to bridge) und 33 Umschaltmomente. Genutzt für Startaufstellungen, Regressionstests, KPI-Vergleiche – die KI sieht sie nie.</span></div>
+  <div class="card"><b>Ihre eigene Studie</b><br><span class="lead">B6a: 1 Sample spielte am besten, das 3B kopiert ein Muster. S1 (V1 vs B13): Samples steuern das Torwartverhalten stark; n = 10 Spiele je Arm reichten für Tore nicht.</span></div>
+</div>
+<div class="box blue">Roadmap 5.5 „Dynamic Prompt Selection“ plant die Auswahl nach Spielphase (<code>prompt_selector.py</code>, vom Evaluator vor jedem KI-Aufruf aufgerufen). Genau dort setzt B3 an.</div>
+
+<h2>2 · Was ich gebaut habe (Variante A, Teilersetzung)</h2>
+<div class="box blue" style="margin:0 0 12px"><b>Bibliothek in diesem Prototyp: die Testfälle.</b> Das Gedächtnis durchsucht die 15 handgemachten 3vs3-Testfälle
+(<code>scenario/3vs3_*/</code> mit <code>scenario.json</code> + <code>analysis.md</code>). Deren „Output to bridge“ wird zum OUTPUT des Samples.
+Abschnitt 4 ersetzt diese Bibliothek durch geerntete Entscheidungen aus eigenen Spielen.</div>
+<div class="flow">
+  <div class="step done"><div class="n">R</div><b>Retrieve</b><span>ähnlichster Testfall über Positionen, keine festen Regeln (kein <code>x&gt;0</code>), Rot vertauschbar, Feld gespiegelt</span><span class="tag">ca. 1–2 ms</span></div>
+  <div class="step done"><div class="n">A</div><b>Augment</b><span>Testfall → Sample (INPUT = seine Positionen, OUTPUT = sein Output to bridge), 4 feste + 1 abgerufenes; Prompt baut weiter <code>_assemble_prompt</code> des Teams</span><span class="tag">fertig</span></div>
+  <div class="step done"><div class="n">G</div><b>Generate</b><span>3B entscheidet wie bisher; Parser, Bridge, Rot unverändert</span><span class="tag">fertig</span></div>
+  <div class="step done"><div class="n">⚙</div><b>Schalter</b><span><code>R2K_MEMORY=1</code> im Evaluator, Standard aus; Fehler → statischer Prompt</span><span class="tag">live getestet</span></div>
+  <div class="step done"><div class="n">⚖</div><b>Fairness</b><span>Leave-one-out: Startszenario fliegt aus dem Gedächtnis; jede Abfrage im <code>memory_trace</code></span><span class="tag">fertig</span></div>
+</div>
+<div class="box blue">Kontrolle: Ohne Gedächtnis reproduziert mein Nachbau den Prompt des echten Spiels exakt (Hash <code>7056cdb6ac8074b0</code>, 2.842 Token) und dieselbe KI-Antwort.</div>
+
+<h2>3 · Gewonnene Daten (je 10 Min., 3vs3_attack_center, qwen2.5:3b, Laptop-GPU)</h2>
+<div class="tw"><table>
+<tr><th>KPI (<code>analyze_trace.py</code>)</th><th>Baseline (8 feste Samples)</th><th>Mit Gedächtnis (Testfälle)</th></tr>
+<tr><td>Tore blau : rot</td><td>0 : 1</td><td class="bad">0 : 3</td></tr>
+<tr><td>KI-Entscheidungen / Latenz p50</td><td>130 / 4,3 s</td><td>136 / 4,0 s</td></tr>
+<tr><td>Ballbesitz blau</td><td>45,2 %</td><td>52,2 %</td></tr>
+<tr><td>Pässe (angekommen)</td><td>32 (72 %)</td><td>49 (53 %)</td></tr>
+<tr><td>Cluster / OOB</td><td>35,3 % / 1,5 %</td><td>44,9 % / 0,0 %</td></tr>
+<tr><td><b>Torwart außerhalb Torraum</b> (x &gt; −3)</td><td>33 %</td><td class="bad">96 %</td></tr>
+</table></div>
+<div class="box red"><b>Befund:</b> <code>3vs3_pressing_trap</code> wurde 79 von 122 Mal abgerufen. Dort steht blue_1 im Mittelfeld und schießt –
+das Sample lehrte „Torwart spielt im Mittelfeld“. Das 3B kopierte es direkt (Pattern Anchoring): Ziel-x des Torwarts im Median −0,2 statt −3,5.
+<b>Folgerung: Die Testfälle sind zum Messen gemacht, nicht als Few-Shot-Samples.</b> Einzelne Spiele, keine Statistik.</div>
+
+<h2>4 · Mein Plan: Das Gedächtnis füllt sich selbst</h2>
+<div class="lead">Samples von Hand zu schreiben kostet Monate. Stattdessen werden gute Entscheidungen aus eigenen Spielen automatisch geerntet, geprüft und per RAG abgerufen.</div>
+<div class="flow">
+  <div class="step now"><div class="n">1</div><b>Spielen</b><span>Spiele laufen automatisch, z. B. über Nacht (≈ 130 Entscheidungen / 10 Min.)</span><span class="tag">läuft</span></div>
+  <div class="step now"><div class="n">2</div><b>Ernten</b><span>jede KI-Entscheidung aus <code>llm_trace</code>: Lage + Antwort</span><span class="tag">Prototyp</span></div>
+  <div class="step now"><div class="n">3</div><b>Bewerten</b><span><code>world_trace</code>: was passierte in den nächsten 5 s? Ballfortschritt, taktischer Score, Gegentor</span><span class="tag">Prototyp</span></div>
+  <div class="step now"><div class="n">4</div><b>Prüfen</b><span>Regeln je Sample (im Feld, blue_1 = Torwart); danach prüft Ihr <code>lint_samples</code> (<code>s1_variants.py</code>) die Balance des ganzen Sets</span><span class="tag">Prototyp</span></div>
+  <div class="step open"><div class="n">5</div><b>Bibliothek + RAG</b><span>Hunderte Samples passen nie in 4.096 Token → Retrieval holt den ähnlichsten guten Spielzug</span><span class="tag">als Nächstes</span></div>
+  <div class="step open"><div class="n">6</div><b>Messen</b><span>Arme: Baseline / Gedächtnis / Zufallsfall, je ca. 10 Spiele, KPI-Vergleich</span><span class="tag">offen</span></div>
+</div>
+<div class="box"><b>Erster Erntetest (vorläufig):</b> aus 278 KI-Entscheidungen der vorhandenen Spiele → <b>27 gute Kandidaten</b>;
+101 von den Regeln verworfen (davon 92 aus dem Gedächtnisspiel, weil blue_1 nicht Torwart war – die Prüfung greift).
+<code>lint_samples</code> meldet: blue_2 fast immer „defender“ → die Auswahl muss ausbalanciert werden.
+Hochgerechnet: eine Nacht ≈ 6.000 Entscheidungen ≈ 600–800 Kandidaten.</div>
+
+<h2>5 · Ehrliche Grenzen</h2>
+<ul>
+  <li>Die geernteten Samples stammen vom selben 3B; ein „gutes Ergebnis“ kann Zufall sein (Rot ist regelbasiert).</li>
+  <li>Das Bewertungskriterium bestimmt die Qualität – ein schlechtes Kriterium füllt das Gedächtnis mit schlechten Beispielen.</li>
+  <li>Auf dem Laptop schwankt die Latenz stark (12.11.: 22,9 s, heute 4,3 s je Entscheidung) – für faire Messreihen brauche ich einen Laborrechner.</li>
+  <li>Ein Nutzen ist noch nicht gezeigt. Auch „hilft nicht, und warum“ wäre ein gültiges Ergebnis.</li>
+</ul>
+
+<h2>6 · Fragen an Sie</h2>
+<ol class="q">
+  <li>Woran soll ich eine <b>gute Entscheidung</b> messen: Ballfortschritt, taktischer Score oder kein Gegentor?</li>
+  <li>Soll das Gedächtnis <b>vor der KI</b> sitzen (wie jetzt im Evaluator) oder später im <b>Team Captain</b>?</li>
+  <li>Reicht Variante A mit selbst geernteten Samples, oder brauchen Sie B und C noch? (B bräuchte Taktik-Kategorien, also wieder Regeln.)</li>
+  <li>Gibt es einen <b>Laborrechner</b> für Messreihen mit ca. 10 Spielen je Arm?</li>
+</ol>
+
+<div class="foot">Dateien: <code>b3_demo/game_memory.py</code> (Suche), <code>b3_memory_hook.py</code> (Live-Anschluss, Schalter R2K_MEMORY),
+<code>harvest.py</code> (Ernte-Prototyp), <code>demo_view.html</code> (Einzelentscheidung), <code>match_replay*.html</code> (Spiel-Replays).
+Änderung im Team-Repo: nur der Schalter in <code>r2k_evaluator.py</code>, lokal, nicht committet.</div>
+
+</main></body>
+</html>

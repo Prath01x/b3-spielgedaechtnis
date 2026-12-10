@@ -1,0 +1,36 @@
+
+Decision 2
+  logged match    | blue_1: Move to (-4.2, -0.5), 0.5 m | blue_2: Move to (-0.5, 0.0), 1.2 m | blue_3: Move to (-0.5, -1.0), 0.2 m
+  today's prompt 1 | blue_1: Move to (-4.2, -0.5), 0.5 m | blue_2: Move to (-0.5, 0.0), 1.2 m | blue_3: Move to (-0.5, -1.0), 0.2 m
+  today's prompt 2 | blue_1: Move to (-4.2, -0.5), 0.5 m | blue_2: Move to (-0.5, 0.0), 1.2 m | blue_3: Move to (-0.5, -1.0), 0.2 m
+  today's prompt 3 | blue_1: Move to (-4.2, -0.5), 0.5 m | blue_2: Move to (-0.5, 0.0), 1.2 m | blue_3: Move to (-0.5, -1.0), 0.2 m
+  with memory    1 | blue_1: Kick | blue_2: Move to (-0.5, 0.7), 0.5 m | blue_3: Move to (-0.5, -0.7), 0.5 m
+  with memory    2 | blue_1: Kick | blue_2: Move to (-0.5, 0.7), 0.5 m | blue_3: Move to (-0.5, -0.7), 0.5 m
+  with memory    3 | blue_1: Kick | blue_2: Move to (-0.5, 0.7), 0.5 m | blue_3: Move to (-0.5, -0.7), 0.5 m
+
+Decision 3
+  logged match    | blue_1: Move to (-3.7, -0.1), 0.0 m | blue_2: Move to (-0.5, 1.2), 0.0 m | blue_3: Move to (-0.5, -1.2), 0.0 m
+  today's prompt 1 | blue_1: Move to (-4.0, -0.4), 0.4 m | blue_2: Move to (-0.5, 1.2), 0.0 m | blue_3: Move to (-0.5, -1.2), 0.0 m
+  today's prompt 2 | blue_1: Move to (-4.0, -0.4), 0.4 m | blue_2: Move to (-0.5, 1.2), 0.0 m | blue_3: Move to (-0.5, -1.2), 0.0 m
+  today's prompt 3 | blue_1: Move to (-4.0, -0.4), 0.4 m | blue_2: Move to (-0.5, 1.2), 0.0 m | blue_3: Move to (-0.5, -1.2), 0.0 m
+  with memory    1 | blue_1: Move to (-3.7, -0.1), 0.0 m | blue_2: Kick to (-0.5, 1.2) | blue_3: Kick to (-0.5, -1.2)
+  with memory    2 | blue_1: Move to (-3.6, -0.4), 0.3 m | blue_2: Kick to (-4.1, -0.4) | blue_3: Move to (-0.5, -1.4), 0.2 m
+  with memory    3 | blue_1: Move to (-3.6, -0.4), 0.3 m | blue_2: Kick to (-4.1, -0.4) | blue_3: Move to (-0.5, -1.4), 0.2 m
+
+Decision 4
+  logged match    | blue_1: Move to (-4.5, -0.5), 0.1 m | blue_2: Move to (-0.5, 0.5), 0.5 m | blue_3: Kick to (-0.4, -1.0)
+  today's prompt 1 | blue_1: Kick | blue_2: Move to (-0.5, 0.4), 0.4 m | blue_3: Move to (-0.4, -0.9), 0.1 m
+  today's prompt 2 | blue_1: Move to (-4.5, -0.5), 0.1 m | blue_2: Move to (-0.5, 0.5), 0.5 m | blue_3: Kick to (-0.4, -1.0)
+  today's prompt 3 | blue_1: Move to (-4.5, -0.5), 0.1 m | blue_2: Move to (-0.5, 0.5), 0.5 m | blue_3: Kick to (-0.4, -1.0)
+  with memory    1 | blue_1: Kick | blue_2: Move to (-0.5, 0.0), 0.0 m | blue_3: Move to (-0.4, -1.0), 0.0 m
+  with memory    2 | blue_1: Move to (-4.4, -0.8), 0.2 m | blue_2: Move to (-0.3, -0.9), 0.9 m | blue_3: Move to (-0.5, -0.9), 0.1 m
+  with memory    3 | blue_1: Move to (-4.4, -0.8), 0.2 m | blue_2: Move to (-0.3, -0.9), 0.9 m | blue_3: Move to (-0.5, -0.9), 0.1 m
+
+Decision 5
+  logged match    | blue_1: Kick | blue_2: Move to (-0.5, 0.5), 0.7 m | blue_3: Move to (-0.1, -0.9), 0.5 m
+  today's prompt 1 | blue_1: Kick | blue_2: Move to (-0.5, 1.7), 0.5 m | blue_3: Move to (-0.7, -1.2), 0.1 m
+  today's prompt 2 | blue_1: Move to (-4.5, -0.9), 0.3 m | blue_2: Move to (-0.5, 1.1), 0.1 m | blue_3: Move to (-0.6, -1.0), 0.1 m
+  today's prompt 3 | blue_1: Move to (-4.5, -0.9), 0.3 m | blue_2: Move to (-0.5, 1.1), 0.1 m | blue_3: Move to (-0.6, -1.0), 0.1 m
+  with memory    1 | blue_1: Move to (-4.5, -0.6), 0.0 m | blue_2: Kick to (-0.5, 1.2) | blue_3: Kick to (-0.6, -1.1)
+  with memory    2 | blue_1: Kick | blue_2: Move to (-0.5, 1.2), 0.0 m | blue_3: Move to (0.0, -1.1), 0.6 m
+  with memory    3 | blue_1: Kick | blue_2: Move to (-0.5, 1.2), 0.0 m | blue_3: Move to (0.0, -1.1), 0.6 m

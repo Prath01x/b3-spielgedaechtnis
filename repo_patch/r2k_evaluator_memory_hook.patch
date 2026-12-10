@@ -1,0 +1,37 @@
+diff --git a/core/src/ai_tactics/r2k_evaluator.py b/core/src/ai_tactics/r2k_evaluator.py
+index 634f0a4..1dfdc34 100644
+--- a/core/src/ai_tactics/r2k_evaluator.py
++++ b/core/src/ai_tactics/r2k_evaluator.py
+@@ -1524,6 +1524,22 @@ def _get_sys_prompt(status):
+         _prompt_cache[key] = _assemble_prompt(status, _active_mode, _active_n_blue)
+     return _prompt_cache[key]
+ 
++# --- B3 game memory (R2K_MEMORY=1, default off) ---
++# Swaps the most similar hand-made test case into the 3vs3 samples, per decision.
++# Code lives outside the repo (R2K_MEMORY_DIR); any error falls back to the static prompt.
++_b3_memory = None
++def _b3_memory_prompt(sys_prompt, min_ents, status):
++    global _b3_memory
++    try:
++        if _b3_memory is None:
++            sys.path.insert(0, os.getenv("R2K_MEMORY_DIR", "/mnt/c/Users/Prath/Documents/Masters/Robotics/b3_demo"))
++            import b3_memory_hook
++            _b3_memory = b3_memory_hook
++        return _b3_memory.prompt(sys.modules[__name__], sys_prompt, min_ents, status, _active_mode)
++    except Exception as e:
++        print(f"⚠️ [B3 memory] fallback to static prompt: {e}", flush=True)
++        return sys_prompt
++
+ def log_llm_call(world_snapshot, sys_prompt, raw_response, parse_code, latency_ms, tokens_limit, is_explain, timings=None):
+     try:
+         prompt_hash = hashlib.sha1(sys_prompt.encode()).hexdigest()[:16]
+@@ -1775,6 +1791,9 @@ def main():
+                 if _active_mode == "demo":
+                     _demo_inject_targets(min_ents, ents)
+ 
++                if os.getenv("R2K_MEMORY", "0") == "1":
++                    sys_prompt = _b3_memory_prompt(sys_prompt, min_ents, status)
++
+                 payload = {
+                     "model": MODEL_NAME,
+                     "prompt": json.dumps(min_ents) + f"\n\nCRITICAL: Output ONLY valid JSON. {req_keys} End immediately after closing bracket.",

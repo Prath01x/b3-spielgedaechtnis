@@ -1,0 +1,49 @@
+{
+  "run_id": "3vs3_attack_center_strat_aggro_20261126_013901",
+  "llm_trace_file": "/root/R2K-HSL/core/src/logs/llm_trace_3vs3_attack_center_strat_aggro_20261126_013901.jsonl",
+  "world_trace_file": "/root/R2K-HSL/core/src/logs/world_trace_3vs3_attack_center_strat_aggro_20261126_013901.jsonl",
+  "world_kpis": {
+    "frames": 6000,
+    "frames_with_bots": 6000,
+    "duration_s": 0.0,
+    "goals_for_blue": 0,
+    "goals_for_red": 3,
+    "cluster_frames": 2693,
+    "cluster_pct": 44.9,
+    "goalie_idle_frames": 5258,
+    "goalie_idle_pct": 87.6,
+    "goalie_tactical_pct": 97.8,
+    "oob_frames_blue": 0,
+    "oob_pct": 0.0,
+    "ball_possession_blue_pct": 52.2,
+    "tactical_score_avg": -0.1,
+    "tactical_score_final": -1.48,
+    "status_distribution": {
+      "playing": 5523,
+      "foul_penalty": 327,
+      "goal": 150
+    },
+    "shots_on_goal": 3,
+    "shots_on_target": 0,
+    "pass_attempts": 49,
+    "pass_completion_pct": 53.1,
+    "restart_events": 13,
+    "restart_recovery_time_s": 24.59
+  },
+  "llm_kpis": {
+    "llm_calls": 136,
+    "latency_p50": 4037,
+    "latency_p95": 5703,
+    "latency_max": 7523,
+    "latency_mean": 4360.0,
+    "parse_error_rate": 0.0,
+    "roles": {
+      "defender": 109,
+      "goalie": 58,
+      "attacker": 7
+    },
+    "avg_response_tokens": 47.0,
+    "explain_mode": false,
+    "model": "qwen2.5:3b"
+  }
+}

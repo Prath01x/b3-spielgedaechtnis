@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B3 Game Memory</title>
+<style>
+:root{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--mu:#6b6a65;--bd:#dedcd4;--blue:#2f7fd1;--blue-bg:#e8f1fb;--red:#c94040;--red-bg:#fbeaea;--amb:#c77d0a;--amb-bg:#fdf3e1;--grn:#3b7d23;--grn-bg:#eaf3e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1e1d;--card:#2a2928;--tx:#f0eee6;--mu:#a8a69e;--bd:#45443f;--blue-bg:#1d2e40;--red-bg:#3d2222;--amb-bg:#3b2f17;--grn-bg:#24331d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:28px;margin:0}
+h2{font-size:21px;margin:36px 0 6px}
+.lead{color:var(--mu);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
+.flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
+.step{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.step b{font-size:15px}.step span{color:var(--mu)}
+.n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--bd)}
+.done .n{background:var(--grn);color:#fff}.now .n{background:var(--blue);color:#fff}.open .n{background:var(--bd)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:8px;margin-top:auto;width:fit-content}
+.done .tag{background:var(--grn-bg);color:var(--grn)}.now .tag{background:var(--blue-bg);color:var(--blue)}.open .tag{background:var(--bg);color:var(--mu);border:1px solid var(--bd)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--bd);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:500}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.bad{color:var(--red);font-weight:600}
+.box{border-left:4px solid var(--amb);background:var(--amb-bg);padding:10px 14px;border-radius:0;margin-top:12px}
+.box.blue{border-color:var(--blue);background:var(--blue-bg)}
+.box.red{border-color:var(--red);background:var(--red-bg)}
+code{font-family:ui-monospace,Consolas,monospace;font-size:14px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:0 4px}
+ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+.q{counter-reset:q;list-style:none;padding:0}.q li{counter-increment:q;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px 10px 48px;position:relative;margin:8px 0}
+.q li::before{content:counter(q);position:absolute;left:14px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600}
+.foot{color:var(--mu);font-size:13px;margin-top:36px}
+</style>
+</head>
+<body><main>
+
+<h1>B3 · Game Memory via RAG</h1>
+<div class="lead">Pratham Malhotra (889343) · Advanced Robotics · Status 26.11.2026 · R-ZWEI KICKERS / ROS2K</div>
+
+<div class="card"><b>Core idea in one sentence:</b> During a match, the 3B AI always sees the same 8 few-shot samples.
+The game memory instead picks the <b>fitting</b> sample for each decision from a large, checked library –
+and the library fills <b>itself</b> with good decisions from our own matches.</div>
+
+<h2>1 · Starting point in the repository</h2>
+<div class="grid">
+  <div class="card"><b>Dynamic Prompt Injection</b><br><span class="lead">The evaluator (<code>_assemble_prompt</code>) builds the system prompt from fragments: header, rules_core, rules_3vs3, samples_3vs3. It only switches by match status.</span></div>
+  <div class="card"><b>8 fixed few-shot samples</b><br><span class="lead">During status <code>playing</code> always the same 8 (2,842 tokens). In the 12.11. test match, all 5 decisions had the identical prompt hash.</span></div>
+  <div class="card"><b>Scenarios / test cases</b><br><span class="lead">15 × 3vs3 with <code>analysis.md</code> (Expert, Oracle, Output to bridge) and 33 Umschaltmomente. Used for start positions, regression tests and KPI comparisons – the AI never sees them.</span></div>
+  <div class="card"><b>Your own study</b><br><span class="lead">B6a: 1 sample played best, the 3B copies one pattern. S1 (V1 vs B13): samples strongly control goalie behaviour; n = 10 matches per arm was not enough to separate goals.</span></div>
+</div>
+<div class="box blue">Roadmap 5.5 “Dynamic Prompt Selection” plans selection by game phase (<code>prompt_selector.py</code>, called by the evaluator before each AI call). This is exactly where B3 fits in.</div>
+
+<h2>2 · What I built (Variant A, partial replacement)</h2>
+<div class="box blue" style="margin:0 0 12px"><b>Library in this prototype: the test cases.</b> The memory searches the 15 hand-made 3vs3 test cases
+(<code>scenario/3vs3_*/</code> with <code>scenario.json</code> + <code>analysis.md</code>). Their “Output to bridge” commands become the sample's OUTPUT.
+Section 4 replaces this library with harvested decisions from our own matches.</div>
+<div class="flow">
+  <div class="step done"><div class="n">R</div><b>Retrieve</b><span>most similar test case by positions, no fixed rules (no <code>x&gt;0</code>), red robots interchangeable, field mirrored</span><span class="tag">approx. 1–2 ms</span></div>
+  <div class="step done"><div class="n">A</div><b>Augment</b><span>test case → sample (INPUT = its positions, OUTPUT = its Output to bridge), 4 fixed + 1 retrieved; the prompt is still built by the team's <code>_assemble_prompt</code></span><span class="tag">done</span></div>
+  <div class="step done"><div class="n">G</div><b>Generate</b><span>the 3B decides as before; parser, bridge and red team unchanged</span><span class="tag">done</span></div>
+  <div class="step done"><div class="n">⚙</div><b>Switch</b><span><code>R2K_MEMORY=1</code> in the evaluator, off by default; on error → static prompt</span><span class="tag">tested live</span></div>
+  <div class="step done"><div class="n">⚖</div><b>Fairness</b><span>leave-one-out: the start scenario is removed from the memory; every retrieval logged in <code>memory_trace</code></span><span class="tag">done</span></div>
+</div>
+<div class="box blue">Check: without memory, my replica reproduces the real match prompt exactly (hash <code>7056cdb6ac8074b0</code>, 2,842 tokens) and the same AI answer.</div>
+
+<h2>3 · Collected data (10 min each, 3vs3_attack_center, qwen2.5:3b, laptop GPU)</h2>
+<div class="tw"><table>
+<tr><th>KPI (<code>analyze_trace.py</code>)</th><th>Baseline (8 fixed samples)</th><th>With memory (test cases)</th></tr>
+<tr><td>Goals blue : red</td><td>0 : 1</td><td class="bad">0 : 3</td></tr>
+<tr><td>AI decisions / latency p50</td><td>130 / 4.3 s</td><td>136 / 4.0 s</td></tr>
+<tr><td>Ball possession blue</td><td>45.2 %</td><td>52.2 %</td></tr>
+<tr><td>Passes (completed)</td><td>32 (72 %)</td><td>49 (53 %)</td></tr>
+<tr><td>Cluster / OOB</td><td>35.3 % / 1.5 %</td><td>44.9 % / 0.0 %</td></tr>
+<tr><td><b>Goalie outside goal area</b> (x &gt; −3)</td><td>33 %</td><td class="bad">96 %</td></tr>
+</table></div>
+<div class="box red"><b>Finding:</b> <code>3vs3_pressing_trap</code> was retrieved 79 of 122 times. In it, blue_1 stands in midfield and kicks –
+the sample taught “the goalie plays in midfield”. The 3B copied it directly (pattern anchoring): the goalie's median target x was −0.2 instead of −3.5.
+<b>Conclusion: the test cases are made for measuring, not as few-shot samples.</b> Single matches, no statistics.</div>
+
+<h2>4 · My plan: the memory fills itself</h2>
+<div class="lead">Writing samples by hand takes months. Instead, good decisions from our own matches are harvested automatically, checked, and retrieved via RAG.</div>
+<div class="flow">
+  <div class="step now"><div class="n">1</div><b>Play</b><span>matches run automatically, e.g. overnight (≈ 130 decisions per 10 min)</span><span class="tag">running</span></div>
+  <div class="step now"><div class="n">2</div><b>Harvest</b><span>every AI decision from <code>llm_trace</code>: situation + answer</span><span class="tag">prototype</span></div>
+  <div class="step now"><div class="n">3</div><b>Judge</b><span><code>world_trace</code>: what happened in the next 5 s? Ball progress, tactical score, goal conceded</span><span class="tag">prototype</span></div>
+  <div class="step now"><div class="n">4</div><b>Check</b><span>rules per sample (inside the field, blue_1 = goalie); then your <code>lint_samples</code> (<code>s1_variants.py</code>) checks the balance of the whole set</span><span class="tag">prototype</span></div>
+  <div class="step open"><div class="n">5</div><b>Library + RAG</b><span>hundreds of samples never fit into 4,096 tokens → retrieval picks the most similar good play</span><span class="tag">next</span></div>
+  <div class="step open"><div class="n">6</div><b>Measure</b><span>arms: baseline / memory / random case, approx. 10 matches each, KPI comparison</span><span class="tag">open</span></div>
+</div>
+<div class="box"><b>First harvest test (preliminary):</b> from 278 AI decisions in the existing matches → <b>27 good candidates</b>;
+101 rejected by the rules (92 of them from the memory match, because blue_1 was not acting as goalie – the check works).
+<code>lint_samples</code> reports: blue_2 is almost always “defender” → the selection must be balanced.
+Extrapolated: one night ≈ 6,000 decisions ≈ 600–800 candidates.</div>
+
+<h2>5 · Honest limits</h2>
+<ul>
+  <li>The harvested samples come from the same 3B; a “good outcome” can be luck (the red team is rule-based).</li>
+  <li>The judging criterion decides the quality – a bad criterion fills the memory with bad examples.</li>
+  <li>Latency on the laptop varies a lot (12.11.: 22.9 s, today 4.3 s per decision) – for fair test series I need a lab machine.</li>
+  <li>No benefit has been shown yet. “It doesn't help, and here's why” would also be a valid result.</li>
+</ul>
+
+<h2>6 · Questions for you</h2>
+<ol class="q">
+  <li>How should I measure a <b>good decision</b>: ball progress, tactical score, or no goal conceded?</li>
+  <li>Should the memory sit <b>before the AI</b> (as now, in the evaluator) or later in the <b>Team Captain</b>?</li>
+  <li>Is Variant A with self-harvested samples enough, or do you still need B and C? (B would need tactic categories, i.e. rules again.)</li>
+  <li>Is there a <b>lab machine</b> for test series with approx. 10 matches per arm?</li>
+</ol>
+
+<div class="foot">Files: <code>b3_demo/game_memory.py</code> (search), <code>b3_memory_hook.py</code> (live connection, switch R2K_MEMORY),
+<code>harvest.py</code> (harvest prototype), <code>demo_view.html</code> (single decision), <code>match_replay*.html</code> (match replays).
+Change in the team repo: only the switch in <code>r2k_evaluator.py</code>, local, not committed.</div>
+
+</main></body>
+</html>
