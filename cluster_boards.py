@@ -475,6 +475,8 @@ Kann es Taktiktafeln mit Spielstand und Restzeit geben (für DRÜCKEN / SICHERN)
 </main></body></html>"""
     with open(os.path.join(HERE, "cluster_view.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    from page_en import to_english
+    to_english(os.path.join(HERE, "cluster_view.html"), os.path.join(HERE, "cluster_view_en.html"))
 
 
 
