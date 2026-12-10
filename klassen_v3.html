@@ -1,0 +1,1864 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Äquivalenzklassen · Entwurf 3 (nach Feedback 10.12.)</title><style>
+:root{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--mu:#6b6a65;--bd:#dedcd4;--blue:#2f7fd1;--red:#d64545;--amb:#e8930c;--ok:#e3f1e6;--gap:#f6f1e7}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1e1d;--card:#2a2928;--tx:#f0eee6;--mu:#a8a69e;--bd:#45443f;--ok:#25402c;--gap:#3a352b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}h1{font-size:26px;margin:0}h2{font-size:20px;margin:30px 0 6px}h3{margin:0 0 4px;font-size:17px}
+.lead,.sub{color:var(--mu)}.sub{font-size:14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:12px 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:8px;margin-top:8px}figure{margin:0}
+figcaption{font-size:12px;text-align:center;color:var(--mu);line-height:1.3}.ex{color:var(--tx);font-weight:600}svg{width:100%;display:block}
+.ln{fill:none;stroke:var(--bd)}.tb{stroke:var(--blue);stroke-width:2}.um{stroke:var(--amb);stroke-width:2;stroke-dasharray:4 3}
+.gb{fill:none;stroke:var(--blue)}.gr{fill:none;stroke:var(--red)}.blue{fill:var(--blue)}.red{fill:var(--red)}.ball{fill:var(--amb)}
+figure text{font-size:8px;fill:#fff;text-anchor:middle}.dendro{overflow-x:auto}.dendro svg{min-width:640px}.dendro svg text{fill:var(--tx)!important}
+.box{border-left:4px solid var(--amb);background:var(--card);padding:10px 14px;margin-top:12px}.math{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin:8px 0;font:17px/1.8 Cambria,Georgia,serif;overflow-x:auto}
+.tl{position:relative;height:30px;background:var(--card);border:1px solid var(--bd);border-radius:8px;margin:6px 0}.tl div{position:absolute;top:4px;bottom:4px;width:4px;border-radius:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:13px;margin:8px 0;background:var(--card)}th,td{border:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:top}
+table.small td,table.small th{text-align:center}td.hit{background:var(--ok)}td.gap{background:var(--gap);color:var(--mu)}code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+</style></head><body><main>
+<h1>Äquivalenzklassen · Entwurf 3 (nach Feedback 10.12.)</h1><div class="lead">B3 · Klassifikation · 15 Taktiktafeln (3vs3) + 32 Umschaltmomente · HAC mit Gower-Abstand · Klassen nach dem Slicing zugewiesen</div>
+<h2>Was ich nach Ihrem Feedback geändert habe</h2><div class="tw"><table><tr><th>Feedback</th><th>Änderung</th></tr><tr><td>Metriken umbenennen</td><td>Namen aus dem C3-Vokabular und der Knowledge Base (goal area, midfield, wing, free man, cover, mark)</td></tr><tr><td>Bezug zu den KPIs klären</td><td>gleiche Definitionen wie im Team-Code: Ballbesitz = Team des nächsten Roboters (KPI ball_possession_blue_pct), Zusammenballung &lt; 0,5 m (KPI cluster_pct), Torraum und Pfosten aus referee_node.py; Tabelle unten</td></tr><tr><td>Striker doppelt</td><td>blue_to_ball, red_to_ball und ball_control entfernt (dreimal dieselbe Information), ersetzt durch <code>possession</code></td></tr><tr><td>Cluster doppelt</td><td>crowding und blue_spread entfernt, ersetzt durch <code>blue_cluster</code> mit der KPI-Definition</td></tr><tr><td>Ball-x zu grob, taktische Regionen</td><td><code>ball_zone</code>: eigener Torraum, eigenes Drittel, Mittelfeld, gegnerisches Drittel, gegnerischer Torraum</td></tr><tr><td>Flügel nur im Angriff relevant</td><td><code>attack_lane</code>: Mitte/Flügel nur in der gegnerischen Hälfte, sonst „eigene Hälfte“</td></tr><tr><td>Blau mit 2, Rot mit 3 Spielern</td><td>alle Merkmale mit allen Robotern eines Teams, Torwart eingeschlossen</td></tr><tr><td>Mittelwert nicht sinnvoll</td><td>Mittelwerte der Höhe entfernt; stattdessen situationsbezogene Merkmale (freier Mann, Deckung)</td></tr><tr><td>Raum- vs. Manndeckung, Spielaufbau vs. Kick-and-Rush, Dribbling</td><td><code>mark_distance</code>, <code>cover</code>, <code>pass_length</code>, <code>free_man</code>, <code>dribble_space</code>, <code>shot_lane</code></td></tr><tr><td>Ähnlichkeitsfunktion</td><td>Gower-Abstand (gemischte Merkmale: Kategorie = 0/1, Zahl = |Differenz| / Spannweite), HAC mit Average-Linkage</td></tr><tr><td>Nach HAC Klassen zuweisen</td><td>Slicing über Silhouette, dann bekommt jeder Cluster aus seinem Profil eine Klasse (Regeln unten), der Fußballexperte prüft</td></tr></table></div>
+<h2>1 · Merkmale (13, ohne Doppelungen)</h2><div class="tw"><table><tr><th>Merkmal</th><th>Typ</th><th>Bedeutung</th><th>Quelle der Definition</th><th>KPI-Bezug</th></tr><tr><td><code>ball_zone</code></td><td>Ordinal</td><td>Zone des Balls: eigener Torraum · eigenes Drittel · Mittelfeld · gegnerisches Drittel · gegnerischer Torraum</td><td>referee_node.py, KB: goal area / midfield</td><td>tactical_score (progression_score = 1,5 · ball_x)</td></tr><tr><td><code>attack_lane</code></td><td>Kategorie</td><td>Angriffsweg: eigene Hälfte · Mitte · Flügel (|y| ≥ 1 m, nur in der gegnerischen Hälfte)</td><td>KB: wing; Prof: Flügel nur im Angriff</td><td>–</td></tr><tr><td><code>possession</code></td><td>Kategorie</td><td>Ballbesitz: Team des Roboters, der dem Ball am nächsten ist (gleiche Definition wie KPI ball_possession_blue_pct)</td><td>analyze_trace.py ball_possession_blue_pct</td><td>ball_possession_blue_pct</td></tr><tr><td><code>numbers_at_ball</code></td><td>Zahl</td><td>Überzahl am Ball: Blaue minus Rote im Umkreis von 1,5 m</td><td>KB P-A5 numbers advantage</td><td>–</td></tr><tr><td><code>free_man</code></td><td>Zahl</td><td>Freier Mann: Abstand des freiesten Blauen zum nächsten Roten (ohne den Blauen am Ball und ohne den, der das Tor deckt)</td><td>KB: free man (einziger steuernder Begriff)</td><td>pass_attempts, pass_completion_pct</td></tr><tr><td><code>pass_length</code></td><td>Zahl</td><td>Passlänge zum freien Mann: kurz = Spielaufbau, lang = Kick-and-Rush</td><td>Prof: Spielaufbau vs. Kick-and-Rush</td><td>pass_attempts, pass_completion_pct</td></tr><tr><td><code>dribble_space</code></td><td>Zahl</td><td>Dribbelraum: Abstand vom Ball zum nächsten Roten vor dem Ball (Richtung rotes Tor)</td><td>Prof: Dribbling; KB P-A1 free time</td><td>–</td></tr><tr><td><code>shot_lane</code></td><td>Zahl</td><td>Schussweg: Anzahl Rote im Dreieck Ball – gegnerische Pfosten (0 = frei)</td><td>referee_node.py Pfosten |y| &lt; 0,9</td><td>shots_on_goal, shots_on_target</td></tr><tr><td><code>mark_distance</code></td><td>Zahl</td><td>Manndeckung: Median über alle Roten, Abstand zum nächsten Blauen (klein = Manndeckung)</td><td>KB: mark X; Prof: Manndeckung</td><td>–</td></tr><tr><td><code>cover</code></td><td>Zahl</td><td>Raumdeckung: Anzahl Blaue zwischen Ball und eigenem Tor (Torwart eingeschlossen)</td><td>KB: cover, P-C4 defense = between ball and own goal</td><td>–</td></tr><tr><td><code>blue_cluster</code></td><td>ja/nein</td><td>Zusammenballung: zwei Blaue näher als 0,5 m (gleiche Definition wie KPI cluster_pct)</td><td>analyze_trace.py cluster_pct (&lt; 0,5 m)</td><td>cluster_pct</td></tr><tr><td><code>goal_cover</code></td><td>Zahl</td><td>Torabdeckung: Abstand des Blauen, der dem eigenen Tor am nächsten ist</td><td>KB: cover the goal line; Prof: Torwart ist verhandelbar</td><td>goalie_tactical_pct</td></tr><tr><td><code>red_threat</code></td><td>Zahl</td><td>Bedrohung: Abstand des Roten, der unserem Tor am nächsten ist</td><td>Prof/Karte: Bedrohung durch Rot</td><td>goals_for_red</td></tr></table></div>
+<h2>2 · Ähnlichkeit und HAC</h2><div class="lead">Die Merkmale sind gemischt (Kategorien, Rangstufen, Zahlen). Deshalb Gower-Abstand: pro Merkmal ein Wert zwischen 0 und 1, dann der Mittelwert.</div>
+<div class="math">d(i, j) = (1 / 13) · Σ<sub>f</sub> d<sub>f</sub>(i, j)</div><div class="sub">Kategorie/ja-nein: 0 wenn gleich, 1 wenn verschieden · Zahl und Rangstufe: |a − b| / Spannweite des Merkmals</div>
+<div class="lead">HAC (agglomerativ, reihenfolgeunabhängig): Start mit jeder Situation als eigenem Cluster, immer die zwei ähnlichsten Cluster verschmelzen. Average-Linkage: Abstand zweier Cluster = mittlerer Gower-Abstand aller Paare (Ward setzt euklidische Abstände voraus, passt nicht zu Gower). Slicing: Schnitt bei k = 6 Clustern, weil Ihre Liste 6 Situationstypen hat. Die Silhouette ist dort 0,30 (beste: 0,43 bei k = 2, zu grob). Mehrere Cluster können dieselbe Klasse bekommen.</div><div class="sub">Silhouette je Anzahl Klassen: k=2: 0,434, k=3: 0,392, k=4: 0,277, k=5: 0,312, k=6: 0,301, k=7: 0,300, k=8: 0,294, k=9: 0,308</div><div class="card dendro"><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="792pt" height="230.4pt" viewBox="0 0 792 230.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-10T15:57:34.504879</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.5.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 230.4 
+L 792 230.4 
+L 792 0 
+L 0 0 
+L 0 230.4 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 47.81 140.480399 
+L 773.435985 140.480399 
+L 773.435985 10.8 
+L 47.81 10.8 
+L 47.81 140.480399 
+z
+" style="fill: none"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="text_1">
+      <!-- U014 -->
+      <g transform="translate(53.991209 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-55" d="M 556 4666 
+L 1191 4666 
+L 1191 1831 
+Q 1191 1081 1462 751 
+Q 1734 422 2344 422 
+Q 2950 422 3222 751 
+Q 3494 1081 3494 1831 
+L 3494 4666 
+L 4128 4666 
+L 4128 1753 
+Q 4128 841 3676 375 
+Q 3225 -91 2344 -91 
+Q 1459 -91 1007 375 
+Q 556 841 556 1753 
+L 556 4666 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-34" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="text_2">
+      <!-- U009 -->
+      <g transform="translate(69.43006 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-39" d="M 703 97 
+L 703 672 
+Q 941 559 1184 500 
+Q 1428 441 1663 441 
+Q 2288 441 2617 861 
+Q 2947 1281 2994 2138 
+Q 2813 1869 2534 1725 
+Q 2256 1581 1919 1581 
+Q 1219 1581 811 2004 
+Q 403 2428 403 3163 
+Q 403 3881 828 4315 
+Q 1253 4750 1959 4750 
+Q 2769 4750 3195 4129 
+Q 3622 3509 3622 2328 
+Q 3622 1225 3098 567 
+Q 2575 -91 1691 -91 
+Q 1453 -91 1209 -44 
+Q 966 3 703 97 
+z
+M 1959 2075 
+Q 2384 2075 2632 2365 
+Q 2881 2656 2881 3163 
+Q 2881 3666 2632 3958 
+Q 2384 4250 1959 4250 
+Q 1534 4250 1286 3958 
+Q 1038 3666 1038 3163 
+Q 1038 2656 1286 2365 
+Q 1534 2075 1959 2075 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-39" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="text_3">
+      <!-- U011 -->
+      <g transform="translate(84.868911 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-31" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="text_4">
+      <!-- U012 -->
+      <g transform="translate(100.307761 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-32" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="text_5">
+      <!-- U013 -->
+      <g transform="translate(115.746612 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-33" d="M 2597 2516 
+Q 3050 2419 3304 2112 
+Q 3559 1806 3559 1356 
+Q 3559 666 3084 287 
+Q 2609 -91 1734 -91 
+Q 1441 -91 1130 -33 
+Q 819 25 488 141 
+L 488 750 
+Q 750 597 1062 519 
+Q 1375 441 1716 441 
+Q 2309 441 2620 675 
+Q 2931 909 2931 1356 
+Q 2931 1769 2642 2001 
+Q 2353 2234 1838 2234 
+L 1294 2234 
+L 1294 2753 
+L 1863 2753 
+Q 2328 2753 2575 2939 
+Q 2822 3125 2822 3475 
+Q 2822 3834 2567 4026 
+Q 2313 4219 1838 4219 
+Q 1578 4219 1281 4162 
+Q 984 4106 628 3988 
+L 628 4550 
+Q 988 4650 1302 4700 
+Q 1616 4750 1894 4750 
+Q 2613 4750 3031 4423 
+Q 3450 4097 3450 3541 
+Q 3450 3153 3228 2886 
+Q 3006 2619 2597 2516 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-33" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="text_6">
+      <!-- U015 -->
+      <g transform="translate(131.185463 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-35" d="M 691 4666 
+L 3169 4666 
+L 3169 4134 
+L 1269 4134 
+L 1269 2991 
+Q 1406 3038 1543 3061 
+Q 1681 3084 1819 3084 
+Q 2600 3084 3056 2656 
+Q 3513 2228 3513 1497 
+Q 3513 744 3044 326 
+Q 2575 -91 1722 -91 
+Q 1428 -91 1123 -41 
+Q 819 9 494 109 
+L 494 744 
+Q 775 591 1075 516 
+Q 1375 441 1709 441 
+Q 2250 441 2565 725 
+Q 2881 1009 2881 1497 
+Q 2881 1984 2565 2268 
+Q 2250 2553 1709 2553 
+Q 1456 2553 1204 2497 
+Q 953 2441 691 2322 
+L 691 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-35" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_7">
+     <g id="text_7">
+      <!-- U019 -->
+      <g transform="translate(146.624313 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-39" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="text_8">
+      <!-- U021 -->
+      <g transform="translate(162.063164 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-31" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="text_9">
+      <!-- U030 -->
+      <g transform="translate(177.502015 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-33" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-30" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_10">
+     <g id="text_10">
+      <!-- U017 -->
+      <g transform="translate(192.940866 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-37" d="M 525 4666 
+L 3525 4666 
+L 3525 4397 
+L 1831 0 
+L 1172 0 
+L 2766 4134 
+L 525 4134 
+L 525 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-37" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="text_11">
+      <!-- U018 -->
+      <g transform="translate(208.379716 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-38" d="M 2034 2216 
+Q 1584 2216 1326 1975 
+Q 1069 1734 1069 1313 
+Q 1069 891 1326 650 
+Q 1584 409 2034 409 
+Q 2484 409 2743 651 
+Q 3003 894 3003 1313 
+Q 3003 1734 2745 1975 
+Q 2488 2216 2034 2216 
+z
+M 1403 2484 
+Q 997 2584 770 2862 
+Q 544 3141 544 3541 
+Q 544 4100 942 4425 
+Q 1341 4750 2034 4750 
+Q 2731 4750 3128 4425 
+Q 3525 4100 3525 3541 
+Q 3525 3141 3298 2862 
+Q 3072 2584 2669 2484 
+Q 3125 2378 3379 2068 
+Q 3634 1759 3634 1313 
+Q 3634 634 3220 271 
+Q 2806 -91 2034 -91 
+Q 1263 -91 848 271 
+Q 434 634 434 1313 
+Q 434 1759 690 2068 
+Q 947 2378 1403 2484 
+z
+M 1172 3481 
+Q 1172 3119 1398 2916 
+Q 1625 2713 2034 2713 
+Q 2441 2713 2670 2916 
+Q 2900 3119 2900 3481 
+Q 2900 3844 2670 4047 
+Q 2441 4250 2034 4250 
+Q 1625 4250 1398 4047 
+Q 1172 3844 1172 3481 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-38" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="text_12">
+      <!-- U010 -->
+      <g transform="translate(223.818567 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-30" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="text_13">
+      <!-- U016 -->
+      <g transform="translate(239.257418 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-36" d="M 2113 2584 
+Q 1688 2584 1439 2293 
+Q 1191 2003 1191 1497 
+Q 1191 994 1439 701 
+Q 1688 409 2113 409 
+Q 2538 409 2786 701 
+Q 3034 994 3034 1497 
+Q 3034 2003 2786 2293 
+Q 2538 2584 2113 2584 
+z
+M 3366 4563 
+L 3366 3988 
+Q 3128 4100 2886 4159 
+Q 2644 4219 2406 4219 
+Q 1781 4219 1451 3797 
+Q 1122 3375 1075 2522 
+Q 1259 2794 1537 2939 
+Q 1816 3084 2150 3084 
+Q 2853 3084 3261 2657 
+Q 3669 2231 3669 1497 
+Q 3669 778 3244 343 
+Q 2819 -91 2113 -91 
+Q 1303 -91 875 529 
+Q 447 1150 447 2328 
+Q 447 3434 972 4092 
+Q 1497 4750 2381 4750 
+Q 2619 4750 2861 4703 
+Q 3103 4656 3366 4563 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-31" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-36" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="text_14">
+      <!-- U020 -->
+      <g transform="translate(254.696269 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-30" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="text_15">
+      <!-- U027 -->
+      <g transform="translate(270.135119 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-37" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="text_16">
+      <!-- goalie_distribution -->
+      <g transform="translate(276.455916 218.939309)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-67" d="M 2906 1791 
+Q 2906 2416 2648 2759 
+Q 2391 3103 1925 3103 
+Q 1463 3103 1205 2759 
+Q 947 2416 947 1791 
+Q 947 1169 1205 825 
+Q 1463 481 1925 481 
+Q 2391 481 2648 825 
+Q 2906 1169 2906 1791 
+z
+M 3481 434 
+Q 3481 -459 3084 -895 
+Q 2688 -1331 1869 -1331 
+Q 1566 -1331 1297 -1286 
+Q 1028 -1241 775 -1147 
+L 775 -588 
+Q 1028 -725 1275 -790 
+Q 1522 -856 1778 -856 
+Q 2344 -856 2625 -561 
+Q 2906 -266 2906 331 
+L 2906 616 
+Q 2728 306 2450 153 
+Q 2172 0 1784 0 
+Q 1141 0 747 490 
+Q 353 981 353 1791 
+Q 353 2603 747 3093 
+Q 1141 3584 1784 3584 
+Q 2172 3584 2450 3431 
+Q 2728 3278 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 434 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-61" d="M 2194 1759 
+Q 1497 1759 1228 1600 
+Q 959 1441 959 1056 
+Q 959 750 1161 570 
+Q 1363 391 1709 391 
+Q 2188 391 2477 730 
+Q 2766 1069 2766 1631 
+L 2766 1759 
+L 2194 1759 
+z
+M 3341 1997 
+L 3341 0 
+L 2766 0 
+L 2766 531 
+Q 2569 213 2275 61 
+Q 1981 -91 1556 -91 
+Q 1019 -91 701 211 
+Q 384 513 384 1019 
+Q 384 1609 779 1909 
+Q 1175 2209 1959 2209 
+L 2766 2209 
+L 2766 2266 
+Q 2766 2663 2505 2880 
+Q 2244 3097 1772 3097 
+Q 1472 3097 1187 3025 
+Q 903 2953 641 2809 
+L 641 3341 
+Q 956 3463 1253 3523 
+Q 1550 3584 1831 3584 
+Q 2591 3584 2966 3190 
+Q 3341 2797 3341 1997 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-5f" d="M 3263 -1063 
+L 3263 -1509 
+L -63 -1509 
+L -63 -1063 
+L 3263 -1063 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-64" d="M 2906 2969 
+L 2906 4863 
+L 3481 4863 
+L 3481 0 
+L 2906 0 
+L 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+z
+M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-73" d="M 2834 3397 
+L 2834 2853 
+Q 2591 2978 2328 3040 
+Q 2066 3103 1784 3103 
+Q 1356 3103 1142 2972 
+Q 928 2841 928 2578 
+Q 928 2378 1081 2264 
+Q 1234 2150 1697 2047 
+L 1894 2003 
+Q 2506 1872 2764 1633 
+Q 3022 1394 3022 966 
+Q 3022 478 2636 193 
+Q 2250 -91 1575 -91 
+Q 1294 -91 989 -36 
+Q 684 19 347 128 
+L 347 722 
+Q 666 556 975 473 
+Q 1284 391 1588 391 
+Q 1994 391 2212 530 
+Q 2431 669 2431 922 
+Q 2431 1156 2273 1281 
+Q 2116 1406 1581 1522 
+L 1381 1569 
+Q 847 1681 609 1914 
+Q 372 2147 372 2553 
+Q 372 3047 722 3315 
+Q 1072 3584 1716 3584 
+Q 2034 3584 2315 3537 
+Q 2597 3491 2834 3397 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-62" d="M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+M 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2969 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-75" d="M 544 1381 
+L 544 3500 
+L 1119 3500 
+L 1119 1403 
+Q 1119 906 1312 657 
+Q 1506 409 1894 409 
+Q 2359 409 2629 706 
+Q 2900 1003 2900 1516 
+L 2900 3500 
+L 3475 3500 
+L 3475 0 
+L 2900 0 
+L 2900 538 
+Q 2691 219 2414 64 
+Q 2138 -91 1772 -91 
+Q 1169 -91 856 284 
+Q 544 659 544 1381 
+z
+M 1991 3584 
+L 1991 3584 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-67"/>
+       <use xlink:href="#DejaVuSans-6f" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-61" x="124.658203"/>
+       <use xlink:href="#DejaVuSans-6c" x="185.9375"/>
+       <use xlink:href="#DejaVuSans-69" x="213.720703"/>
+       <use xlink:href="#DejaVuSans-65" x="241.503906"/>
+       <use xlink:href="#DejaVuSans-5f" x="303.027344"/>
+       <use xlink:href="#DejaVuSans-64" x="353.027344"/>
+       <use xlink:href="#DejaVuSans-69" x="416.503906"/>
+       <use xlink:href="#DejaVuSans-73" x="444.287109"/>
+       <use xlink:href="#DejaVuSans-74" x="496.386719"/>
+       <use xlink:href="#DejaVuSans-72" x="535.595703"/>
+       <use xlink:href="#DejaVuSans-69" x="576.708984"/>
+       <use xlink:href="#DejaVuSans-62" x="604.492188"/>
+       <use xlink:href="#DejaVuSans-75" x="667.96875"/>
+       <use xlink:href="#DejaVuSans-74" x="731.347656"/>
+       <use xlink:href="#DejaVuSans-69" x="770.556641"/>
+       <use xlink:href="#DejaVuSans-6f" x="798.339844"/>
+       <use xlink:href="#DejaVuSans-6e" x="859.521484"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_17">
+     <g id="text_17">
+      <!-- U032 -->
+      <g transform="translate(301.012821 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-33" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-32" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_18">
+     <g id="text_18">
+      <!-- U025 -->
+      <g transform="translate(316.451672 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-35" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_19">
+     <g id="text_19">
+      <!-- U026 -->
+      <g transform="translate(331.890522 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-36" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_20">
+     <g id="text_20">
+      <!-- U028 -->
+      <g transform="translate(347.329373 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-38" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_21">
+     <g id="text_21">
+      <!-- U031 -->
+      <g transform="translate(362.768224 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-33" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-31" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_22">
+     <g id="text_22">
+      <!-- U029 -->
+      <g transform="translate(378.207074 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-39" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_23">
+     <g id="text_23">
+      <!-- U022 -->
+      <g transform="translate(393.645925 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-32" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_24">
+     <g id="text_24">
+      <!-- U023 -->
+      <g transform="translate(409.084776 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-33" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_25">
+     <g id="text_25">
+      <!-- fast_counter -->
+      <g transform="translate(419.514731 196.35967)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-66" d="M 2375 4863 
+L 2375 4384 
+L 1825 4384 
+Q 1516 4384 1395 4259 
+Q 1275 4134 1275 3809 
+L 1275 3500 
+L 2222 3500 
+L 2222 3053 
+L 1275 3053 
+L 1275 0 
+L 697 0 
+L 697 3053 
+L 147 3053 
+L 147 3500 
+L 697 3500 
+L 697 3744 
+Q 697 4328 969 4595 
+Q 1241 4863 1831 4863 
+L 2375 4863 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-63" d="M 3122 3366 
+L 3122 2828 
+Q 2878 2963 2633 3030 
+Q 2388 3097 2138 3097 
+Q 1578 3097 1268 2742 
+Q 959 2388 959 1747 
+Q 959 1106 1268 751 
+Q 1578 397 2138 397 
+Q 2388 397 2633 464 
+Q 2878 531 3122 666 
+L 3122 134 
+Q 2881 22 2623 -34 
+Q 2366 -91 2075 -91 
+Q 1284 -91 818 406 
+Q 353 903 353 1747 
+Q 353 2603 823 3093 
+Q 1294 3584 2113 3584 
+Q 2378 3584 2631 3529 
+Q 2884 3475 3122 3366 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-66"/>
+       <use xlink:href="#DejaVuSans-61" x="35.205078"/>
+       <use xlink:href="#DejaVuSans-73" x="96.484375"/>
+       <use xlink:href="#DejaVuSans-74" x="148.583984"/>
+       <use xlink:href="#DejaVuSans-5f" x="187.792969"/>
+       <use xlink:href="#DejaVuSans-63" x="237.792969"/>
+       <use xlink:href="#DejaVuSans-6f" x="292.773438"/>
+       <use xlink:href="#DejaVuSans-75" x="353.955078"/>
+       <use xlink:href="#DejaVuSans-6e" x="417.333984"/>
+       <use xlink:href="#DejaVuSans-74" x="480.712891"/>
+       <use xlink:href="#DejaVuSans-65" x="519.921875"/>
+       <use xlink:href="#DejaVuSans-72" x="581.445312"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_26">
+     <g id="text_26">
+      <!-- U024 -->
+      <g transform="translate(439.962477 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-32" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-34" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_27">
+     <g id="text_27">
+      <!-- overload -->
+      <g transform="translate(453.038824 182.392314)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-76" d="M 191 3500 
+L 800 3500 
+L 1894 563 
+L 2988 3500 
+L 3597 3500 
+L 2284 0 
+L 1503 0 
+L 191 3500 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-6f"/>
+       <use xlink:href="#DejaVuSans-76" x="61.181641"/>
+       <use xlink:href="#DejaVuSans-65" x="120.361328"/>
+       <use xlink:href="#DejaVuSans-72" x="181.884766"/>
+       <use xlink:href="#DejaVuSans-6c" x="222.998047"/>
+       <use xlink:href="#DejaVuSans-6f" x="250.78125"/>
+       <use xlink:href="#DejaVuSans-61" x="311.962891"/>
+       <use xlink:href="#DejaVuSans-64" x="373.242188"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_28">
+     <g id="text_28">
+      <!-- attack_wing -->
+      <g transform="translate(466.135895 194.685843)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-6b" d="M 581 4863 
+L 1159 4863 
+L 1159 1991 
+L 2875 3500 
+L 3609 3500 
+L 1753 1863 
+L 3688 0 
+L 2938 0 
+L 1159 1709 
+L 1159 0 
+L 581 0 
+L 581 4863 
+z
+" transform="scale(0.015625)"/>
+        <path id="DejaVuSans-77" d="M 269 3500 
+L 844 3500 
+L 1563 769 
+L 2278 3500 
+L 2956 3500 
+L 3675 769 
+L 4391 3500 
+L 4966 3500 
+L 4050 0 
+L 3372 0 
+L 2619 2869 
+L 1863 0 
+L 1184 0 
+L 269 3500 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-61"/>
+       <use xlink:href="#DejaVuSans-74" x="61.279297"/>
+       <use xlink:href="#DejaVuSans-74" x="100.488281"/>
+       <use xlink:href="#DejaVuSans-61" x="139.697266"/>
+       <use xlink:href="#DejaVuSans-63" x="200.976562"/>
+       <use xlink:href="#DejaVuSans-6b" x="255.957031"/>
+       <use xlink:href="#DejaVuSans-5f" x="313.867188"/>
+       <use xlink:href="#DejaVuSans-77" x="363.867188"/>
+       <use xlink:href="#DejaVuSans-69" x="445.654297"/>
+       <use xlink:href="#DejaVuSans-6e" x="473.4375"/>
+       <use xlink:href="#DejaVuSans-67" x="536.816406"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_29">
+     <g id="text_29">
+      <!-- long_shot -->
+      <g transform="translate(483.197203 185.770509)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-68" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-6c"/>
+       <use xlink:href="#DejaVuSans-6f" x="27.783203"/>
+       <use xlink:href="#DejaVuSans-6e" x="88.964844"/>
+       <use xlink:href="#DejaVuSans-67" x="152.34375"/>
+       <use xlink:href="#DejaVuSans-5f" x="215.820312"/>
+       <use xlink:href="#DejaVuSans-73" x="265.820312"/>
+       <use xlink:href="#DejaVuSans-68" x="317.919922"/>
+       <use xlink:href="#DejaVuSans-6f" x="381.298828"/>
+       <use xlink:href="#DejaVuSans-74" x="442.480469"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_30">
+     <g id="text_30">
+      <!-- deep_cross -->
+      <g transform="translate(497.574937 191.601302)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-70" d="M 1159 525 
+L 1159 -1331 
+L 581 -1331 
+L 581 3500 
+L 1159 3500 
+L 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+z
+M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-64"/>
+       <use xlink:href="#DejaVuSans-65" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-65" x="125"/>
+       <use xlink:href="#DejaVuSans-70" x="186.523438"/>
+       <use xlink:href="#DejaVuSans-5f" x="250"/>
+       <use xlink:href="#DejaVuSans-63" x="300"/>
+       <use xlink:href="#DejaVuSans-72" x="354.980469"/>
+       <use xlink:href="#DejaVuSans-6f" x="393.84375"/>
+       <use xlink:href="#DejaVuSans-73" x="455.025391"/>
+       <use xlink:href="#DejaVuSans-73" x="507.125"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_31">
+     <g id="text_31">
+      <!-- wing_switch -->
+      <g transform="translate(512.379126 195.088736)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-77"/>
+       <use xlink:href="#DejaVuSans-69" x="81.787109"/>
+       <use xlink:href="#DejaVuSans-6e" x="109.570312"/>
+       <use xlink:href="#DejaVuSans-67" x="172.949219"/>
+       <use xlink:href="#DejaVuSans-5f" x="236.425781"/>
+       <use xlink:href="#DejaVuSans-73" x="286.425781"/>
+       <use xlink:href="#DejaVuSans-77" x="338.525391"/>
+       <use xlink:href="#DejaVuSans-69" x="420.3125"/>
+       <use xlink:href="#DejaVuSans-74" x="448.095703"/>
+       <use xlink:href="#DejaVuSans-63" x="487.304688"/>
+       <use xlink:href="#DejaVuSans-68" x="542.285156"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_32">
+     <g id="text_32">
+      <!-- defensive_crisis -->
+      <g transform="translate(525.274416 209.065489)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-64"/>
+       <use xlink:href="#DejaVuSans-65" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-66" x="125"/>
+       <use xlink:href="#DejaVuSans-65" x="160.205078"/>
+       <use xlink:href="#DejaVuSans-6e" x="221.728516"/>
+       <use xlink:href="#DejaVuSans-73" x="285.107422"/>
+       <use xlink:href="#DejaVuSans-69" x="337.207031"/>
+       <use xlink:href="#DejaVuSans-76" x="364.990234"/>
+       <use xlink:href="#DejaVuSans-65" x="424.169922"/>
+       <use xlink:href="#DejaVuSans-5f" x="485.693359"/>
+       <use xlink:href="#DejaVuSans-63" x="535.693359"/>
+       <use xlink:href="#DejaVuSans-72" x="590.673828"/>
+       <use xlink:href="#DejaVuSans-69" x="631.787109"/>
+       <use xlink:href="#DejaVuSans-73" x="659.570312"/>
+       <use xlink:href="#DejaVuSans-69" x="711.669922"/>
+       <use xlink:href="#DejaVuSans-73" x="739.453125"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_33">
+     <g id="text_33">
+      <!-- contain_delay -->
+      <g transform="translate(542.041801 201.765252)rotate(-70)scale(0.08 -0.08)">
+       <defs>
+        <path id="DejaVuSans-79" d="M 2059 -325 
+Q 1816 -950 1584 -1140 
+Q 1353 -1331 966 -1331 
+L 506 -1331 
+L 506 -850 
+L 844 -850 
+Q 1081 -850 1212 -737 
+Q 1344 -625 1503 -206 
+L 1606 56 
+L 191 3500 
+L 800 3500 
+L 1894 763 
+L 2988 3500 
+L 3597 3500 
+L 2059 -325 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-63"/>
+       <use xlink:href="#DejaVuSans-6f" x="54.980469"/>
+       <use xlink:href="#DejaVuSans-6e" x="116.162109"/>
+       <use xlink:href="#DejaVuSans-74" x="179.541016"/>
+       <use xlink:href="#DejaVuSans-61" x="218.75"/>
+       <use xlink:href="#DejaVuSans-69" x="280.029297"/>
+       <use xlink:href="#DejaVuSans-6e" x="307.8125"/>
+       <use xlink:href="#DejaVuSans-5f" x="371.191406"/>
+       <use xlink:href="#DejaVuSans-64" x="421.191406"/>
+       <use xlink:href="#DejaVuSans-65" x="484.667969"/>
+       <use xlink:href="#DejaVuSans-6c" x="546.191406"/>
+       <use xlink:href="#DejaVuSans-61" x="573.974609"/>
+       <use xlink:href="#DejaVuSans-79" x="635.253906"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_34">
+     <g id="text_34">
+      <!-- high_line -->
+      <g transform="translate(560.845703 183.274451)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-68"/>
+       <use xlink:href="#DejaVuSans-69" x="63.378906"/>
+       <use xlink:href="#DejaVuSans-67" x="91.162109"/>
+       <use xlink:href="#DejaVuSans-68" x="154.638672"/>
+       <use xlink:href="#DejaVuSans-5f" x="218.017578"/>
+       <use xlink:href="#DejaVuSans-6c" x="268.017578"/>
+       <use xlink:href="#DejaVuSans-69" x="295.800781"/>
+       <use xlink:href="#DejaVuSans-6e" x="323.583984"/>
+       <use xlink:href="#DejaVuSans-65" x="386.962891"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_35">
+     <g id="text_35">
+      <!-- attack_center -->
+      <g transform="translate(573.040706 201.099245)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-61"/>
+       <use xlink:href="#DejaVuSans-74" x="61.279297"/>
+       <use xlink:href="#DejaVuSans-74" x="100.488281"/>
+       <use xlink:href="#DejaVuSans-61" x="139.697266"/>
+       <use xlink:href="#DejaVuSans-63" x="200.976562"/>
+       <use xlink:href="#DejaVuSans-6b" x="255.957031"/>
+       <use xlink:href="#DejaVuSans-5f" x="313.867188"/>
+       <use xlink:href="#DejaVuSans-63" x="363.867188"/>
+       <use xlink:href="#DejaVuSans-65" x="418.847656"/>
+       <use xlink:href="#DejaVuSans-6e" x="480.371094"/>
+       <use xlink:href="#DejaVuSans-74" x="543.75"/>
+       <use xlink:href="#DejaVuSans-65" x="582.958984"/>
+       <use xlink:href="#DejaVuSans-72" x="644.482422"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_36">
+     <g id="text_36">
+      <!-- default -->
+      <g transform="translate(593.149853 176.010627)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-64"/>
+       <use xlink:href="#DejaVuSans-65" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-66" x="125"/>
+       <use xlink:href="#DejaVuSans-61" x="160.205078"/>
+       <use xlink:href="#DejaVuSans-75" x="221.484375"/>
+       <use xlink:href="#DejaVuSans-6c" x="284.863281"/>
+       <use xlink:href="#DejaVuSans-74" x="312.646484"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_37">
+     <g id="text_37">
+      <!-- U000 -->
+      <g transform="translate(609.789836 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-30" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_38">
+     <g id="text_38">
+      <!-- U003 -->
+      <g transform="translate(625.228686 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-33" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_39">
+     <g id="text_39">
+      <!-- U001 -->
+      <g transform="translate(640.667537 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-31" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_40">
+     <g id="text_40">
+      <!-- U002 -->
+      <g transform="translate(656.106388 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-32" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_41">
+     <g id="text_41">
+      <!-- U007 -->
+      <g transform="translate(671.545238 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-37" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_42">
+     <g id="text_42">
+      <!-- U005 -->
+      <g transform="translate(686.984089 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-35" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_43">
+     <g id="text_43">
+      <!-- U004 -->
+      <g transform="translate(702.42294 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-34" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_44">
+     <g id="text_44">
+      <!-- U008 -->
+      <g transform="translate(717.861791 169.410461)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-55"/>
+       <use xlink:href="#DejaVuSans-30" x="73.193359"/>
+       <use xlink:href="#DejaVuSans-30" x="136.816406"/>
+       <use xlink:href="#DejaVuSans-38" x="200.439453"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_45">
+     <g id="text_45">
+      <!-- pressing_trap -->
+      <g transform="translate(727.536095 200.511937)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-70"/>
+       <use xlink:href="#DejaVuSans-72" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-65" x="102.339844"/>
+       <use xlink:href="#DejaVuSans-73" x="163.863281"/>
+       <use xlink:href="#DejaVuSans-73" x="215.962891"/>
+       <use xlink:href="#DejaVuSans-69" x="268.0625"/>
+       <use xlink:href="#DejaVuSans-6e" x="295.845703"/>
+       <use xlink:href="#DejaVuSans-67" x="359.224609"/>
+       <use xlink:href="#DejaVuSans-5f" x="422.701172"/>
+       <use xlink:href="#DejaVuSans-74" x="472.701172"/>
+       <use xlink:href="#DejaVuSans-72" x="511.910156"/>
+       <use xlink:href="#DejaVuSans-61" x="553.023438"/>
+       <use xlink:href="#DejaVuSans-70" x="614.302734"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_46">
+     <g id="text_46">
+      <!-- def_transition -->
+      <g transform="translate(742.85417 201.175595)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-64"/>
+       <use xlink:href="#DejaVuSans-65" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-66" x="125"/>
+       <use xlink:href="#DejaVuSans-5f" x="160.205078"/>
+       <use xlink:href="#DejaVuSans-74" x="210.205078"/>
+       <use xlink:href="#DejaVuSans-72" x="249.414062"/>
+       <use xlink:href="#DejaVuSans-61" x="290.527344"/>
+       <use xlink:href="#DejaVuSans-6e" x="351.806641"/>
+       <use xlink:href="#DejaVuSans-73" x="415.185547"/>
+       <use xlink:href="#DejaVuSans-69" x="467.285156"/>
+       <use xlink:href="#DejaVuSans-74" x="495.068359"/>
+       <use xlink:href="#DejaVuSans-69" x="534.277344"/>
+       <use xlink:href="#DejaVuSans-6f" x="562.060547"/>
+       <use xlink:href="#DejaVuSans-6e" x="623.242188"/>
+      </g>
+     </g>
+    </g>
+    <g id="xtick_47">
+     <g id="text_47">
+      <!-- possession_lost -->
+      <g transform="translate(757.053839 207.984843)rotate(-70)scale(0.08 -0.08)">
+       <use xlink:href="#DejaVuSans-70"/>
+       <use xlink:href="#DejaVuSans-6f" x="63.476562"/>
+       <use xlink:href="#DejaVuSans-73" x="124.658203"/>
+       <use xlink:href="#DejaVuSans-73" x="176.757812"/>
+       <use xlink:href="#DejaVuSans-65" x="228.857422"/>
+       <use xlink:href="#DejaVuSans-73" x="290.380859"/>
+       <use xlink:href="#DejaVuSans-73" x="342.480469"/>
+       <use xlink:href="#DejaVuSans-69" x="394.580078"/>
+       <use xlink:href="#DejaVuSans-6f" x="422.363281"/>
+       <use xlink:href="#DejaVuSans-6e" x="483.544922"/>
+       <use xlink:href="#DejaVuSans-5f" x="546.923828"/>
+       <use xlink:href="#DejaVuSans-6c" x="596.923828"/>
+       <use xlink:href="#DejaVuSans-6f" x="624.707031"/>
+       <use xlink:href="#DejaVuSans-73" x="685.888672"/>
+       <use xlink:href="#DejaVuSans-74" x="737.988281"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m7bd55b9607" d="M 0 0 
+L -3.5 0 
+" style="stroke: #000000; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m7bd55b9607" x="47.81" y="140.480399" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_48">
+      <!-- 0.0 -->
+      <g transform="translate(24.906875 144.279618)scale(0.1 -0.1)">
+       <defs>
+        <path id="DejaVuSans-2e" d="M 684 794 
+L 1344 794 
+L 1344 0 
+L 684 0 
+L 684 794 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#DejaVuSans-30"/>
+       <use xlink:href="#DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m7bd55b9607" x="47.81" y="113.21932" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_49">
+      <!-- 0.1 -->
+      <g transform="translate(24.906875 117.018539)scale(0.1 -0.1)">
+       <use xlink:href="#DejaVuSans-30"/>
+       <use xlink:href="#DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#DejaVuSans-31" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m7bd55b9607" x="47.81" y="85.958241" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_50">
+      <!-- 0.2 -->
+      <g transform="translate(24.906875 89.75746)scale(0.1 -0.1)">
+       <use xlink:href="#DejaVuSans-30"/>
+       <use xlink:href="#DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#DejaVuSans-32" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m7bd55b9607" x="47.81" y="58.697162" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_51">
+      <!-- 0.3 -->
+      <g transform="translate(24.906875 62.49638)scale(0.1 -0.1)">
+       <use xlink:href="#DejaVuSans-30"/>
+       <use xlink:href="#DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#DejaVuSans-33" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m7bd55b9607" x="47.81" y="31.436082" style="stroke: #000000; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_52">
+      <!-- 0.4 -->
+      <g transform="translate(24.906875 35.235301)scale(0.1 -0.1)">
+       <use xlink:href="#DejaVuSans-30"/>
+       <use xlink:href="#DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#DejaVuSans-34" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="text_53">
+     <!-- Gower-Abstand -->
+     <g transform="translate(18.827187 113.73395)rotate(-90)scale(0.1 -0.1)">
+      <defs>
+       <path id="DejaVuSans-47" d="M 3809 666 
+L 3809 1919 
+L 2778 1919 
+L 2778 2438 
+L 4434 2438 
+L 4434 434 
+Q 4069 175 3628 42 
+Q 3188 -91 2688 -91 
+Q 1594 -91 976 548 
+Q 359 1188 359 2328 
+Q 359 3472 976 4111 
+Q 1594 4750 2688 4750 
+Q 3144 4750 3555 4637 
+Q 3966 4525 4313 4306 
+L 4313 3634 
+Q 3963 3931 3569 4081 
+Q 3175 4231 2741 4231 
+Q 1884 4231 1454 3753 
+Q 1025 3275 1025 2328 
+Q 1025 1384 1454 906 
+Q 1884 428 2741 428 
+Q 3075 428 3337 486 
+Q 3600 544 3809 666 
+z
+" transform="scale(0.015625)"/>
+       <path id="DejaVuSans-2d" d="M 313 2009 
+L 1997 2009 
+L 1997 1497 
+L 313 1497 
+L 313 2009 
+z
+" transform="scale(0.015625)"/>
+       <path id="DejaVuSans-41" d="M 2188 4044 
+L 1331 1722 
+L 3047 1722 
+L 2188 4044 
+z
+M 1831 4666 
+L 2547 4666 
+L 4325 0 
+L 3669 0 
+L 3244 1197 
+L 1141 1197 
+L 716 0 
+L 50 0 
+L 1831 4666 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#DejaVuSans-47"/>
+      <use xlink:href="#DejaVuSans-6f" x="77.490234"/>
+      <use xlink:href="#DejaVuSans-77" x="138.671875"/>
+      <use xlink:href="#DejaVuSans-65" x="220.458984"/>
+      <use xlink:href="#DejaVuSans-72" x="281.982422"/>
+      <use xlink:href="#DejaVuSans-2d" x="316.720703"/>
+      <use xlink:href="#DejaVuSans-41" x="350.554688"/>
+      <use xlink:href="#DejaVuSans-62" x="418.962891"/>
+      <use xlink:href="#DejaVuSans-73" x="482.439453"/>
+      <use xlink:href="#DejaVuSans-74" x="534.539062"/>
+      <use xlink:href="#DejaVuSans-61" x="573.748047"/>
+      <use xlink:href="#DejaVuSans-6e" x="635.027344"/>
+      <use xlink:href="#DejaVuSans-64" x="698.40625"/>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 70.968276 140.480399 
+L 70.968276 126.446156 
+L 86.407127 126.446156 
+L 86.407127 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 101.845978 140.480399 
+L 101.845978 125.683748 
+L 117.284828 125.683748 
+L 117.284828 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 78.687701 126.446156 
+L 78.687701 107.451458 
+L 109.565403 107.451458 
+L 109.565403 125.683748 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 55.529425 140.480399 
+L 55.529425 96.640187 
+L 94.126552 96.640187 
+L 94.126552 107.451458 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 132.723679 140.480399 
+L 132.723679 113.299279 
+L 148.16253 113.299279 
+L 148.16253 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 163.601381 140.480399 
+L 163.601381 122.851223 
+L 179.040231 122.851223 
+L 179.040231 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 194.479082 140.480399 
+L 194.479082 122.238681 
+L 209.917933 122.238681 
+L 209.917933 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 240.795634 140.480399 
+L 240.795634 127.320316 
+L 256.234485 127.320316 
+L 256.234485 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 225.356783 140.480399 
+L 225.356783 122.041842 
+L 248.51506 122.041842 
+L 248.51506 127.320316 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 202.198507 122.238681 
+L 202.198507 115.282984 
+L 236.935922 115.282984 
+L 236.935922 122.041842 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 171.320806 122.851223 
+L 171.320806 107.578959 
+L 219.567214 107.578959 
+L 219.567214 115.282984 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 140.443104 113.299279 
+L 140.443104 91.830948 
+L 195.44401 91.830948 
+L 195.44401 107.578959 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+    <path d="M 74.827989 96.640187 
+L 74.827989 77.961991 
+L 167.943557 77.961991 
+L 167.943557 91.830948 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #ff7f0e; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 287.112186 140.480399 
+L 287.112186 117.805535 
+L 302.551037 117.805535 
+L 302.551037 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 317.989888 140.480399 
+L 317.989888 116.33253 
+L 333.428739 116.33253 
+L 333.428739 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 294.831612 117.805535 
+L 294.831612 107.998071 
+L 325.709313 107.998071 
+L 325.709313 116.33253 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 271.673336 140.480399 
+L 271.673336 95.109294 
+L 310.270462 95.109294 
+L 310.270462 107.998071 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 348.867589 140.480399 
+L 348.867589 110.597689 
+L 364.30644 110.597689 
+L 364.30644 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 395.184142 140.480399 
+L 395.184142 119.560746 
+L 410.622992 119.560746 
+L 410.622992 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 379.745291 140.480399 
+L 379.745291 102.723202 
+L 402.903567 102.723202 
+L 402.903567 119.560746 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 356.587015 110.597689 
+L 356.587015 93.263428 
+L 391.324429 93.263428 
+L 391.324429 102.723202 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 290.971899 95.109294 
+L 290.971899 86.702458 
+L 373.955722 86.702458 
+L 373.955722 93.263428 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 426.061843 140.480399 
+L 426.061843 85.745057 
+L 441.500694 85.745057 
+L 441.500694 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+    <path d="M 332.46381 86.702458 
+L 332.46381 73.832743 
+L 433.781268 73.832743 
+L 433.781268 85.745057 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #2ca02c; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_3">
+    <path d="M 472.378395 140.480399 
+L 472.378395 99.478392 
+L 487.817246 99.478392 
+L 487.817246 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+    <path d="M 456.939544 140.480399 
+L 456.939544 95.479697 
+L 480.097821 95.479697 
+L 480.097821 99.478392 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #d62728; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_4">
+    <path d="M 503.256097 140.480399 
+L 503.256097 85.633129 
+L 518.694947 85.633129 
+L 518.694947 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #9467bd; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_5">
+    <path d="M 549.572649 140.480399 
+L 549.572649 114.161136 
+L 565.0115 114.161136 
+L 565.0115 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #8c564b; stroke-width: 1.5"/>
+    <path d="M 534.133798 140.480399 
+L 534.133798 87.925982 
+L 557.292074 87.925982 
+L 557.292074 114.161136 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #8c564b; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_6">
+    <path d="M 580.45035 140.480399 
+L 580.45035 103.030432 
+L 595.889201 103.030432 
+L 595.889201 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 611.328052 140.480399 
+L 611.328052 127.021088 
+L 626.766903 127.021088 
+L 626.766903 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 657.644604 140.480399 
+L 657.644604 122.656879 
+L 673.083455 122.656879 
+L 673.083455 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 642.205753 140.480399 
+L 642.205753 121.487467 
+L 665.364029 121.487467 
+L 665.364029 122.656879 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 619.047477 127.021088 
+L 619.047477 114.365598 
+L 653.784891 114.365598 
+L 653.784891 121.487467 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 703.961156 140.480399 
+L 703.961156 126.092622 
+L 719.400007 126.092622 
+L 719.400007 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 750.277708 140.480399 
+L 750.277708 128.287979 
+L 765.716559 128.287979 
+L 765.716559 140.480399 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 734.838858 140.480399 
+L 734.838858 111.430784 
+L 757.997134 111.430784 
+L 757.997134 128.287979 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 711.680582 126.092622 
+L 711.680582 103.967088 
+L 746.417996 103.967088 
+L 746.417996 111.430784 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 688.522305 140.480399 
+L 688.522305 85.410767 
+L 729.049289 85.410767 
+L 729.049289 103.967088 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 636.416184 114.365598 
+L 636.416184 83.633298 
+L 708.785797 83.633298 
+L 708.785797 85.410767 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+    <path d="M 588.169776 103.030432 
+L 588.169776 70.786519 
+L 672.600991 70.786519 
+L 672.600991 83.633298 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #e377c2; stroke-width: 1.5"/>
+   </g>
+   <g id="LineCollection_7">
+    <path d="M 121.385773 77.961991 
+L 121.385773 65.063454 
+L 383.122539 65.063454 
+L 383.122539 73.832743 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+    <path d="M 468.518683 95.479697 
+L 468.518683 67.919251 
+L 510.975522 67.919251 
+L 510.975522 85.633129 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+    <path d="M 545.712936 87.925982 
+L 545.712936 55.934232 
+L 630.385383 55.934232 
+L 630.385383 70.786519 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+    <path d="M 489.747102 67.919251 
+L 489.747102 45.827523 
+L 588.04916 45.827523 
+L 588.04916 55.934232 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+    <path d="M 252.254156 65.063454 
+L 252.254156 16.975257 
+L 538.898131 16.975257 
+L 538.898131 45.827523 
+" clip-path="url(#p8cb4122d57)" style="fill: none; stroke: #1f77b4; stroke-width: 1.5"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 47.81 140.480399 
+L 47.81 10.8 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 47.81 140.480399 
+L 773.435985 140.480399 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8cb4122d57">
+   <rect x="47.81" y="10.8" width="725.625985" height="129.680399"/>
+  </clipPath>
+ </defs>
+</svg>
+</div>
+<h2>3 · Klassen zuweisen (nach dem Slicing)</h2><div class="lead">Jeder Cluster bekommt aus seinem Profil (Mehrheit bzw. Median der Merkmale) eine Klasse aus Ihrer Liste. Die Regeln werden der Reihe nach geprüft:</div><ol><li><b>Bedrohung durch Rot</b>: Ballbesitz Rot und Ball im eigenen Torraum/Drittel</li><li><b>Angriff vor dem Strafraum</b>: Ballbesitz Blau und Ball im gegnerischen Drittel / Torraum</li><li><b>Zusammenballung</b>: mind. die Hälfte der Situationen mit Zusammenballung (KPI-Definition &lt; 0,5 m)</li><li><b>Gegenangriff</b>: Ballbesitz Blau, Ball ab Mittelfeld und Dribbelraum ≥ 1,5 m (freier Raum vor dem Ball)</li><li><b>Spielaufbau</b>: Ballbesitz Blau und Ball in eigener Hälfte/Mittelfeld</li><li><b>Verteidigung</b>: sonst (Ballbesitz Rot ab Mittelfeld)</li></ol><div class="lead">Dazu die Spielweise: bei Ballbesitz Rot Manndeckung (Median mark_distance &lt; 1 m) oder Raumdeckung; bei Ballbesitz Blau Spielaufbau (Passlänge &lt; 3 m) oder Kick-and-Rush; Optionen: Dribbling (Dribbelraum ≥ 1,5 m), Pass (freier Mann ≥ 1 m), Schuss (gegnerisches Drittel und Schussweg frei).</div>
+<h2>4 · Ergebnis: 6 Cluster → 4 Klassen</h2><div class="card" style="border-top:4px solid #2f7fd1"><h3>Cluster 1 → Bedrohung durch Rot · Raumdeckung</h3><div class="sub">14 Situationen</div><div>Profil: Ballbesitz Rot · Zone eigener Torraum · Angriffsweg eigene Hälfte · Spielweise Raumdeckung · Optionen Pass</div><div class="sub">Median: freier Mann 2,6 m · Passlänge 3,0 m · Dribbelraum 0,6 m · Manndeckung 2,7 m · Raumdeckung 0 · Bedrohung 1,1 m</div><div class="sub">Fußballexperte (LLM): Verteidigung 12, Bedrohung durch Rot 2</div><div class="figs"><figure title="Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="102.4" y="93.1" width="10" height="10" rx="2" class="red"/><rect x="19.7" y="60.6" width="10" height="10" rx="2" class="red"/><rect x="179.0" y="65.2" width="10" height="10" rx="2" class="red"/><circle cx="19.4" cy="58.7" r="6" class="blue"/><text x="19.4" y="62.2">1</text><circle cx="29.2" cy="58.5" r="6" class="blue"/><text x="29.2" y="62.0">2</text><circle cx="68.9" cy="65.7" r="6" class="blue"/><text x="68.9" y="69.2">3</text><circle cx="17.8" cy="68.5" r="3.5" class="ball"/></svg><figcaption>U009<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in Blue&#x27;s half near the Blue goal, and Blue is outnumbered and out of position, indicating a defensive situation."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="102.8" y="33.6" width="10" height="10" rx="2" class="red"/><rect x="33.3" y="77.6" width="10" height="10" rx="2" class="red"/><rect x="177.9" y="69.6" width="10" height="10" rx="2" class="red"/><circle cx="9.5" cy="33.1" r="6" class="blue"/><text x="9.5" y="36.6">1</text><circle cx="84.2" cy="96.6" r="6" class="blue"/><text x="84.2" y="100.1">2</text><circle cx="132.4" cy="94.8" r="6" class="blue"/><text x="132.4" y="98.3">3</text><circle cx="10.1" cy="68.6" r="3.5" class="ball"/></svg><figcaption>U010<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the goal with no deep cover positioned to intercept a potential counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="12.2" y="66.4" width="10" height="10" rx="2" class="red"/><rect x="103.7" y="31.5" width="10" height="10" rx="2" class="red"/><rect x="179.0" y="68.9" width="10" height="10" rx="2" class="red"/><circle cx="19.0" cy="83.9" r="6" class="blue"/><text x="19.0" y="87.4">1</text><circle cx="24.3" cy="76.8" r="6" class="blue"/><text x="24.3" y="80.3">2</text><circle cx="65.4" cy="62.2" r="6" class="blue"/><text x="65.4" y="65.7">3</text><circle cx="10.4" cy="72.0" r="3.5" class="ball"/></svg><figcaption>U011<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="104.4" y="95.3" width="10" height="10" rx="2" class="red"/><rect x="179.6" y="56.8" width="10" height="10" rx="2" class="red"/><rect x="20.8" y="59.9" width="10" height="10" rx="2" class="red"/><circle cx="15.5" cy="67.8" r="6" class="blue"/><text x="15.5" y="71.3">1</text><circle cx="47.8" cy="51.2" r="6" class="blue"/><text x="47.8" y="54.7">2</text><circle cx="38.1" cy="52.9" r="6" class="blue"/><text x="38.1" y="56.4">3</text><circle cx="22.0" cy="59.3" r="3.5" class="ball"/></svg><figcaption>U012<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="104.1" y="35.2" width="10" height="10" rx="2" class="red"/><rect x="181.0" y="62.3" width="10" height="10" rx="2" class="red"/><rect x="7.7" y="70.9" width="10" height="10" rx="2" class="red"/><circle cx="16.0" cy="63.6" r="6" class="blue"/><text x="16.0" y="67.1">1</text><circle cx="20.6" cy="72.4" r="6" class="blue"/><text x="20.6" y="75.9">2</text><circle cx="23.8" cy="64.7" r="6" class="blue"/><text x="23.8" y="68.2">3</text><circle cx="10.9" cy="68.9" r="3.5" class="ball"/></svg><figcaption>U013<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="105.9" y="30.8" width="10" height="10" rx="2" class="red"/><rect x="10.7" y="121.0" width="10" height="10" rx="2" class="red"/><rect x="179.2" y="85.4" width="10" height="10" rx="2" class="red"/><circle cx="31.4" cy="83.9" r="6" class="blue"/><text x="31.4" y="87.4">1</text><circle cx="12.0" cy="88.5" r="6" class="blue"/><text x="12.0" y="92.0">2</text><circle cx="12.0" cy="90.3" r="6" class="blue"/><text x="12.0" y="93.8">3</text><circle cx="12.0" cy="111.9" r="3.5" class="ball"/></svg><figcaption>U014<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue is outnumbered near the ball (1 red vs 0 blue within 2m), and the goalie is far from the action, leaving the goal vulnerable to a fast counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="19.8" y="84.9" width="10" height="10" rx="2" class="red"/><rect x="104.4" y="34.5" width="10" height="10" rx="2" class="red"/><rect x="177.5" y="70.6" width="10" height="10" rx="2" class="red"/><circle cx="75.1" cy="126.0" r="6" class="blue"/><text x="75.1" y="129.5">1</text><circle cx="84.9" cy="126.0" r="6" class="blue"/><text x="84.9" y="129.5">2</text><circle cx="128.1" cy="77.2" r="6" class="blue"/><text x="128.1" y="80.7">3</text><circle cx="13.1" cy="71.6" r="3.5" class="ball"/></svg><figcaption>U015<br><span class="ex">Bedrohung durch Rot</span></figcaption></figure><figure title="Blue is outnumbered near its own goal, with red_3 closest to the ball and red having a numbers advantage, while blue_1 is far from the ball and the goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="105.4" y="35.2" width="10" height="10" rx="2" class="red"/><rect x="180.8" y="68.2" width="10" height="10" rx="2" class="red"/><rect x="29.8" y="74.6" width="10" height="10" rx="2" class="red"/><circle cx="17.7" cy="118.4" r="6" class="blue"/><text x="17.7" y="121.9">1</text><circle cx="158.2" cy="68.8" r="6" class="blue"/><text x="158.2" y="72.3">2</text><circle cx="130.1" cy="101.8" r="6" class="blue"/><text x="130.1" y="105.3">3</text><circle cx="11.3" cy="69.1" r="3.5" class="ball"/></svg><figcaption>U016<br><span class="ex">Bedrohung durch Rot</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue&#x27;s goalie is far from the action, indicating a defensive situation where Blue must position itself between the ball and its own goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="106.1" y="30.9" width="10" height="10" rx="2" class="red"/><rect x="180.5" y="64.1" width="10" height="10" rx="2" class="red"/><rect x="31.2" y="67.2" width="10" height="10" rx="2" class="red"/><circle cx="21.0" cy="129.0" r="6" class="blue"/><text x="21.0" y="132.5">1</text><circle cx="38.2" cy="81.4" r="6" class="blue"/><text x="38.2" y="84.9">2</text><circle cx="124.8" cy="92.0" r="6" class="blue"/><text x="124.8" y="95.5">3</text><circle cx="10.5" cy="68.4" r="3.5" class="ball"/></svg><figcaption>U017<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning bots between the ball and own goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="106.3" y="30.9" width="10" height="10" rx="2" class="red"/><rect x="12.9" y="72.5" width="10" height="10" rx="2" class="red"/><rect x="177.6" y="63.5" width="10" height="10" rx="2" class="red"/><circle cx="20.7" cy="126.0" r="6" class="blue"/><text x="20.7" y="129.5">1</text><circle cx="57.3" cy="91.8" r="6" class="blue"/><text x="57.3" y="95.3">2</text><circle cx="59.1" cy="126.0" r="6" class="blue"/><text x="59.1" y="129.5">3</text><circle cx="12.0" cy="69.5" r="3.5" class="ball"/></svg><figcaption>U018<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning bots between the ball and own goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="107.2" y="31.9" width="10" height="10" rx="2" class="red"/><rect x="176.4" y="72.8" width="10" height="10" rx="2" class="red"/><rect x="26.2" y="84.5" width="10" height="10" rx="2" class="red"/><circle cx="16.8" cy="117.2" r="6" class="blue"/><text x="16.8" y="120.7">1</text><circle cx="101.3" cy="62.6" r="6" class="blue"/><text x="101.3" y="66.1">2</text><circle cx="21.0" cy="126.0" r="6" class="blue"/><text x="21.0" y="129.5">3</text><circle cx="12.0" cy="69.0" r="3.5" class="ball"/></svg><figcaption>U019<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in Blue&#x27;s half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning deep cover."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="107.3" y="33.8" width="10" height="10" rx="2" class="red"/><rect x="31.1" y="69.0" width="10" height="10" rx="2" class="red"/><rect x="179.6" y="63.8" width="10" height="10" rx="2" class="red"/><circle cx="20.2" cy="119.2" r="6" class="blue"/><text x="20.2" y="122.7">1</text><circle cx="167.8" cy="119.7" r="6" class="blue"/><text x="167.8" y="123.2">2</text><circle cx="135.4" cy="106.4" r="6" class="blue"/><text x="135.4" y="109.9">3</text><circle cx="21.9" cy="72.0" r="3.5" class="ball"/></svg><figcaption>U020<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the goal with no deep cover positioned to intercept a potential counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="104.3" y="35.3" width="10" height="10" rx="2" class="red"/><rect x="13.3" y="78.4" width="10" height="10" rx="2" class="red"/><rect x="180.2" y="70.9" width="10" height="10" rx="2" class="red"/><circle cx="17.4" cy="72.2" r="6" class="blue"/><text x="17.4" y="75.7">1</text><circle cx="86.5" cy="10.0" r="6" class="blue"/><text x="86.5" y="13.5">2</text><circle cx="78.7" cy="125.6" r="6" class="blue"/><text x="78.7" y="129.1">3</text><circle cx="12.3" cy="78.9" r="3.5" class="ball"/></svg><figcaption>U021<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in Blue&#x27;s half, and Blue&#x27;s bots are not positioned between the ball and their own goal, indicating a defensive failure."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="107.0" y="94.0" width="10" height="10" rx="2" class="red"/><rect x="180.8" y="58.3" width="10" height="10" rx="2" class="red"/><rect x="14.4" y="47.5" width="10" height="10" rx="2" class="red"/><circle cx="15.5" cy="62.2" r="6" class="blue"/><text x="15.5" y="65.7">1</text><circle cx="39.7" cy="60.5" r="6" class="blue"/><text x="39.7" y="64.0">2</text><circle cx="67.9" cy="60.0" r="6" class="blue"/><text x="67.9" y="63.5">3</text><circle cx="13.4" cy="55.6" r="3.5" class="ball"/></svg><figcaption>U030<br><span class="ex">Verteidigung</span></figcaption></figure></div></div><div class="card" style="border-top:4px solid #e8930c"><h3>Cluster 2 → Spielaufbau · Spielaufbau (kurz)</h3><div class="sub">12 Situationen</div><div>Profil: Ballbesitz Blau · Zone eigener Torraum · Angriffsweg eigene Hälfte · Spielweise Spielaufbau (kurz) · Optionen Dribbling, Pass</div><div class="sub">Median: freier Mann 2,2 m · Passlänge 2,6 m · Dribbelraum 1,6 m · Manndeckung 3,4 m · Raumdeckung 0 · Bedrohung 2,2 m</div><div class="sub">Fußballexperte (LLM): Verteidigung 6, Spielaufbau 4, Zusammenballung 2</div><div class="figs"><figure title="Blue has possession in its own half with blue_1 near the ball and free time to act, while red_2 and red_3 are far upfield and out of reach, creating a clear opportunity to build up play."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="105.0" y="69.0" width="10" height="10" rx="2" class="red"/><rect x="135.0" y="43.0" width="10" height="10" rx="2" class="red"/><rect x="155.0" y="79.0" width="10" height="10" rx="2" class="red"/><circle cx="68.0" cy="66.0" r="6" class="blue"/><text x="68.0" y="69.5">1</text><circle cx="30.0" cy="58.0" r="6" class="blue"/><text x="30.0" y="61.5">2</text><circle cx="20.0" cy="72.0" r="6" class="blue"/><text x="20.0" y="75.5">3</text><circle cx="64.0" cy="70.0" r="3.5" class="ball"/></svg><figcaption>fast_counter<br><span class="ex">Spielaufbau</span></figcaption></figure><figure title="Blue has possession in its own half with blue_1 on the ball, and blue_2 is unmarked on the left wing — a free pass option is available for building play."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="55.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="105.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="135.0" y="63.0" width="10" height="10" rx="2" class="red"/><circle cx="30.0" cy="68.0" r="6" class="blue"/><text x="30.0" y="71.5">1</text><circle cx="80.0" cy="28.0" r="6" class="blue"/><text x="80.0" y="31.5">2</text><circle cx="90.0" cy="68.0" r="6" class="blue"/><text x="90.0" y="71.5">3</text><circle cx="30.0" cy="68.0" r="3.5" class="ball"/></svg><figcaption>goalie_distribution<br><span class="ex">Spielaufbau</span></figcaption></figure><figure title="Blue_1 und blue_2 sind nur 0.4m voneinander entfernt, was zu taktischer Verstopfung führt und die Optionen begrenzt, während der Ball in Blaus Halbfeld liegt und von Blue kontrolliert wird."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="106.6" y="90.3" width="10" height="10" rx="2" class="red"/><rect x="179.3" y="63.6" width="10" height="10" rx="2" class="red"/><rect x="13.8" y="50.6" width="10" height="10" rx="2" class="red"/><circle cx="14.9" cy="67.0" r="6" class="blue"/><text x="14.9" y="70.5">1</text><circle cx="22.8" cy="64.6" r="6" class="blue"/><text x="22.8" y="68.1">2</text><circle cx="50.9" cy="41.7" r="6" class="blue"/><text x="50.9" y="45.2">3</text><circle cx="14.2" cy="80.9" r="3.5" class="ball"/></svg><figcaption>U022<br><span class="ex">Zusammenballung</span></figcaption></figure><figure title="Blue_2 und blue_3 sind nur 0.4m voneinander entfernt, was zu taktischer Verstopfung führt und die Optionen begrenzt, während der Ball in Blaus Halbfeld liegt und von Blue kontrolliert wird."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="103.6" y="31.1" width="10" height="10" rx="2" class="red"/><rect x="16.7" y="83.0" width="10" height="10" rx="2" class="red"/><rect x="181.4" y="68.6" width="10" height="10" rx="2" class="red"/><circle cx="14.8" cy="74.3" r="6" class="blue"/><text x="14.8" y="77.8">1</text><circle cx="26.1" cy="81.3" r="6" class="blue"/><text x="26.1" y="84.8">2</text><circle cx="23.5" cy="73.4" r="6" class="blue"/><text x="23.5" y="76.9">3</text><circle cx="11.3" cy="82.0" r="3.5" class="ball"/></svg><figcaption>U023<br><span class="ex">Zusammenballung</span></figcaption></figure><figure title="Blue has possession in its own half with a numbers advantage near the ball, but blue_2 and blue_3 are clustered, limiting options for play progression."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="107.1" y="91.1" width="10" height="10" rx="2" class="red"/><rect x="119.9" y="40.9" width="10" height="10" rx="2" class="red"/><rect x="178.8" y="62.9" width="10" height="10" rx="2" class="red"/><circle cx="41.7" cy="62.1" r="6" class="blue"/><text x="41.7" y="65.6">1</text><circle cx="67.5" cy="73.5" r="6" class="blue"/><text x="67.5" y="77.0">2</text><circle cx="62.3" cy="65.3" r="6" class="blue"/><text x="62.3" y="68.8">3</text><circle cx="60.2" cy="76.0" r="3.5" class="ball"/></svg><figcaption>U024<br><span class="ex">Spielaufbau</span></figcaption></figure><figure title="Blue defends in its own half as red has the ball near the blue goal, and blue players must position between the ball and their own goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="103.8" y="90.8" width="10" height="10" rx="2" class="red"/><rect x="178.7" y="55.0" width="10" height="10" rx="2" class="red"/><rect x="7.1" y="42.2" width="10" height="10" rx="2" class="red"/><circle cx="14.6" cy="60.0" r="6" class="blue"/><text x="14.6" y="63.5">1</text><circle cx="12.0" cy="41.6" r="6" class="blue"/><text x="12.0" y="45.1">2</text><circle cx="63.0" cy="48.2" r="6" class="blue"/><text x="63.0" y="51.7">3</text><circle cx="12.0" cy="55.5" r="3.5" class="ball"/></svg><figcaption>U025<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue defends in its own half as red has the ball near the blue goal, and blue is outnumbered in the critical area."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="37.0" y="76.4" width="10" height="10" rx="2" class="red"/><rect x="105.9" y="33.9" width="10" height="10" rx="2" class="red"/><rect x="180.0" y="67.3" width="10" height="10" rx="2" class="red"/><circle cx="15.1" cy="80.2" r="6" class="blue"/><text x="15.1" y="83.7">1</text><circle cx="27.2" cy="81.4" r="6" class="blue"/><text x="27.2" y="84.9">2</text><circle cx="124.5" cy="100.3" r="6" class="blue"/><text x="124.5" y="103.8">3</text><circle cx="13.6" cy="68.3" r="3.5" class="ball"/></svg><figcaption>U026<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue has possession in its own half with a numbers advantage and a free teammate (blue_3) positioned to receive a pass."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="44.2" y="56.7" width="10" height="10" rx="2" class="red"/><rect x="108.7" y="82.1" width="10" height="10" rx="2" class="red"/><rect x="180.3" y="62.5" width="10" height="10" rx="2" class="red"/><circle cx="19.2" cy="88.6" r="6" class="blue"/><text x="19.2" y="92.1">1</text><circle cx="44.3" cy="68.8" r="6" class="blue"/><text x="44.3" y="72.3">2</text><circle cx="59.2" cy="29.4" r="6" class="blue"/><text x="59.2" y="32.9">3</text><circle cx="25.0" cy="58.2" r="3.5" class="ball"/></svg><figcaption>U027<br><span class="ex">Spielaufbau</span></figcaption></figure><figure title="Blue defends against a red attack in its own half, with the ball near the Blue goal and Red in a better position to attack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="7.2" y="14.0" width="10" height="10" rx="2" class="red"/><rect x="102.9" y="93.4" width="10" height="10" rx="2" class="red"/><rect x="178.1" y="42.9" width="10" height="10" rx="2" class="red"/><circle cx="16.1" cy="45.5" r="6" class="blue"/><text x="16.1" y="49.0">1</text><circle cx="20.7" cy="51.8" r="6" class="blue"/><text x="20.7" y="55.3">2</text><circle cx="60.1" cy="34.8" r="6" class="blue"/><text x="60.1" y="38.3">3</text><circle cx="12.0" cy="49.5" r="3.5" class="ball"/></svg><figcaption>U028<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball near its own goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="102.8" y="31.8" width="10" height="10" rx="2" class="red"/><rect x="179.2" y="68.8" width="10" height="10" rx="2" class="red"/><rect x="7.0" y="81.2" width="10" height="10" rx="2" class="red"/><circle cx="12.3" cy="80.1" r="6" class="blue"/><text x="12.3" y="83.6">1</text><circle cx="21.2" cy="81.3" r="6" class="blue"/><text x="21.2" y="84.8">2</text><circle cx="74.3" cy="90.6" r="6" class="blue"/><text x="74.3" y="94.1">3</text><circle cx="12.0" cy="74.3" r="3.5" class="ball"/></svg><figcaption>U029<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball deep in its own half."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="103.1" y="91.6" width="10" height="10" rx="2" class="red"/><rect x="10.9" y="10.7" width="10" height="10" rx="2" class="red"/><rect x="179.8" y="44.1" width="10" height="10" rx="2" class="red"/><circle cx="30.4" cy="37.3" r="6" class="blue"/><text x="30.4" y="40.8">1</text><circle cx="53.9" cy="10.2" r="6" class="blue"/><text x="53.9" y="13.7">2</text><circle cx="18.5" cy="50.1" r="6" class="blue"/><text x="18.5" y="53.6">3</text><circle cx="9.0" cy="48.5" r="3.5" class="ball"/></svg><figcaption>U031<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball deep in its own half."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="11.8" y="114.4" width="10" height="10" rx="2" class="red"/><rect x="128.4" y="64.5" width="10" height="10" rx="2" class="red"/><rect x="177.2" y="82.5" width="10" height="10" rx="2" class="red"/><circle cx="31.6" cy="103.1" r="6" class="blue"/><text x="31.6" y="106.6">1</text><circle cx="12.0" cy="108.0" r="6" class="blue"/><text x="12.0" y="111.5">2</text><circle cx="115.9" cy="93.2" r="6" class="blue"/><text x="115.9" y="96.7">3</text><circle cx="12.0" cy="86.2" r="3.5" class="ball"/></svg><figcaption>U032<br><span class="ex">Verteidigung</span></figcaption></figure></div></div><div class="card" style="border-top:4px solid #3b9b5a"><h3>Cluster 3 → Zusammenballung · Raumdeckung</h3><div class="sub">3 Situationen</div><div>Profil: Ballbesitz Rot · Zone gegnerisches Drittel · Angriffsweg Flügel · Spielweise Raumdeckung · Optionen Pass</div><div class="sub">Median: freier Mann 5,1 m · Passlänge 7,2 m · Dribbelraum 1,4 m · Manndeckung 3,2 m · Raumdeckung 3 · Bedrohung 5,6 m</div><div class="sub">Fußballexperte (LLM): Angriff vor dem Strafraum 2, Verteidigung 1</div><div class="figs"><figure title="Blue attacks from the left wing with a narrow shooting angle, and the ball is deep in red&#x27;s half."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="179.0" y="73.0" width="10" height="10" rx="2" class="red"/><rect x="115.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="135.0" y="93.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">1</text><circle cx="90.0" cy="68.0" r="6" class="blue"/><text x="90.0" y="71.5">2</text><circle cx="20.0" cy="62.0" r="6" class="blue"/><text x="20.0" y="65.5">3</text><circle cx="160.0" cy="28.0" r="3.5" class="ball"/></svg><figcaption>attack_wing<br><span class="ex">Angriff vor dem Strafraum</span></figcaption></figure><figure title="Red has possession in their half with a clear shot on goal; blue bots are positioned on their own goal line, needing to close the distance to challenge."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="179.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="145.0" y="33.0" width="10" height="10" rx="2" class="red"/><rect x="165.0" y="73.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">1</text><circle cx="90.0" cy="68.0" r="6" class="blue"/><text x="90.0" y="71.5">2</text><circle cx="20.0" cy="74.0" r="6" class="blue"/><text x="20.0" y="77.5">3</text><circle cx="163.0" cy="41.0" r="3.5" class="ball"/></svg><figcaption>long_shot<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue has a numbers advantage near the ball (2v1) in red&#x27;s half, and the ball is positioned centrally, allowing for a direct attack toward the red goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="165.0" y="63.0" width="10" height="10" rx="2" class="red"/><rect x="115.0" y="13.0" width="10" height="10" rx="2" class="red"/><rect x="105.0" y="113.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">1</text><circle cx="90.0" cy="58.0" r="6" class="blue"/><text x="90.0" y="61.5">2</text><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">3</text><circle cx="150.0" cy="68.0" r="3.5" class="ball"/></svg><figcaption>overload<br><span class="ex">Angriff vor dem Strafraum</span></figcaption></figure></div></div><div class="card" style="border-top:4px solid #c94040"><h3>Cluster 4 → Verteidigung · Raumdeckung</h3><div class="sub">2 Situationen</div><div>Profil: Ballbesitz Rot · Zone Mittelfeld · Angriffsweg Flügel · Spielweise Raumdeckung · Optionen Pass</div><div class="sub">Median: freier Mann 2,0 m · Passlänge 5,1 m · Dribbelraum 0,9 m · Manndeckung 2,5 m · Raumdeckung 3 · Bedrohung 4,7 m</div><div class="sub">Fußballexperte (LLM): Verteidigung 2</div><div class="figs"><figure title="Red has the ball in their half and is preparing to cross, with two defenders targeting the goal posts; blue is defending and must block the shot and prevent the cross from being successful."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="165.0" y="107.0" width="10" height="10" rx="2" class="red"/><rect x="55.0" y="45.0" width="10" height="10" rx="2" class="red"/><rect x="65.0" y="81.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">1</text><circle cx="30.0" cy="54.0" r="6" class="blue"/><text x="30.0" y="57.5">2</text><circle cx="30.0" cy="82.0" r="6" class="blue"/><text x="30.0" y="85.5">3</text><circle cx="170.0" cy="112.0" r="3.5" class="ball"/></svg><figcaption>deep_cross<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in midfield and is advancing toward the blue goal, with blue players positioned to block passing lanes and defend the goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="145.0" y="23.0" width="10" height="10" rx="2" class="red"/><rect x="135.0" y="33.0" width="10" height="10" rx="2" class="red"/><rect x="165.0" y="63.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">1</text><circle cx="90.0" cy="28.0" r="6" class="blue"/><text x="90.0" y="31.5">2</text><circle cx="100.0" cy="68.0" r="6" class="blue"/><text x="100.0" y="71.5">3</text><circle cx="130.0" cy="24.0" r="3.5" class="ball"/></svg><figcaption>wing_switch<br><span class="ex">Verteidigung</span></figcaption></figure></div></div><div class="card" style="border-top:4px solid #8a5cc2"><h3>Cluster 5 → Bedrohung durch Rot · Raumdeckung</h3><div class="sub">3 Situationen</div><div>Profil: Ballbesitz Rot · Zone eigenes Drittel · Angriffsweg eigene Hälfte · Spielweise Raumdeckung · Optionen Pass</div><div class="sub">Median: freier Mann 1,5 m · Passlänge 1,8 m · Dribbelraum 0,3 m · Manndeckung 2,0 m · Raumdeckung 3 · Bedrohung 2,8 m</div><div class="sub">Fußballexperte (LLM): Verteidigung 2, Bedrohung durch Rot 1</div><div class="figs"><figure title="Red has possession in midfield and is pressing toward Blue&#x27;s goal; Blue must zone-defend and hold positions between the ball and own goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="79.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="101.0" y="63.0" width="10" height="10" rx="2" class="red"/><rect x="105.0" y="69.0" width="10" height="10" rx="2" class="red"/><circle cx="30.0" cy="62.0" r="6" class="blue"/><text x="30.0" y="65.5">1</text><circle cx="60.0" cy="58.0" r="6" class="blue"/><text x="60.0" y="61.5">2</text><circle cx="70.0" cy="84.0" r="6" class="blue"/><text x="70.0" y="87.5">3</text><circle cx="82.0" cy="59.0" r="3.5" class="ball"/></svg><figcaption>contain_delay<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red_1 is on the ball and positioned to shoot directly at the goal, with blue_1 (the goalie) being 0.9m away and blue_2 0.6m away — blue is outnumbered and out of position near the goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="33.0" y="52.0" width="10" height="10" rx="2" class="red"/><rect x="81.0" y="63.0" width="10" height="10" rx="2" class="red"/><rect x="75.0" y="47.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="64.0" r="6" class="blue"/><text x="20.0" y="67.5">1</text><circle cx="50.0" cy="58.0" r="6" class="blue"/><text x="50.0" y="61.5">2</text><circle cx="70.0" cy="74.0" r="6" class="blue"/><text x="70.0" y="77.5">3</text><circle cx="38.0" cy="59.0" r="3.5" class="ball"/></svg><figcaption>defensive_crisis<br><span class="ex">Bedrohung durch Rot</span></figcaption></figure><figure title="Red has the ball in blue&#x27;s half, and blue must reorganize to prevent a counterattack, requiring zone defense and deep cover."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="45.0" y="23.0" width="10" height="10" rx="2" class="red"/><rect x="75.0" y="13.0" width="10" height="10" rx="2" class="red"/><rect x="105.0" y="63.0" width="10" height="10" rx="2" class="red"/><circle cx="40.0" cy="38.0" r="6" class="blue"/><text x="40.0" y="41.5">1</text><circle cx="40.0" cy="68.0" r="6" class="blue"/><text x="40.0" y="71.5">2</text><circle cx="40.0" cy="98.0" r="6" class="blue"/><text x="40.0" y="101.5">3</text><circle cx="46.0" cy="23.0" r="3.5" class="ball"/></svg><figcaption>high_line<br><span class="ex">Verteidigung</span></figcaption></figure></div></div><div class="card" style="border-top:4px solid #1f9aa0"><h3>Cluster 6 → Verteidigung · Manndeckung</h3><div class="sub">13 Situationen</div><div>Profil: Ballbesitz Rot · Zone gegnerischer Torraum · Angriffsweg Mitte · Spielweise Manndeckung · Optionen Pass, Schuss</div><div class="sub">Median: freier Mann 2,3 m · Passlänge 3,2 m · Dribbelraum 0,4 m · Manndeckung 0,9 m · Raumdeckung 3 · Bedrohung 5,3 m</div><div class="sub">Fußballexperte (LLM): Verteidigung 6, Gegenangriff 3, Angriff vor dem Strafraum 2, Spielaufbau 1, Bedrohung durch Rot 1</div><div class="figs"><figure title="Red has the ball in their half and is moving toward the blue goal, with blue players needing to position between the ball and their own goal to defend."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="179.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="151.0" y="19.0" width="10" height="10" rx="2" class="red"/><rect x="151.0" y="107.0" width="10" height="10" rx="2" class="red"/><circle cx="16.0" cy="68.0" r="6" class="blue"/><text x="16.0" y="71.5">1</text><circle cx="90.0" cy="44.0" r="6" class="blue"/><text x="90.0" y="47.5">2</text><circle cx="90.0" cy="92.0" r="6" class="blue"/><text x="90.0" y="95.5">3</text><circle cx="144.0" cy="62.0" r="3.5" class="ball"/></svg><figcaption>attack_center<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball in their half, and blue is outnumbered and out of position with their bots far from the ball and goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="143.0" y="63.0" width="10" height="10" rx="2" class="red"/><rect x="95.0" y="57.0" width="10" height="10" rx="2" class="red"/><rect x="77.0" y="45.0" width="10" height="10" rx="2" class="red"/><circle cx="28.0" cy="62.0" r="6" class="blue"/><text x="28.0" y="65.5">1</text><circle cx="90.0" cy="74.0" r="6" class="blue"/><text x="90.0" y="77.5">2</text><circle cx="80.0" cy="64.0" r="6" class="blue"/><text x="80.0" y="67.5">3</text><circle cx="144.0" cy="68.0" r="3.5" class="ball"/></svg><figcaption>def_transition<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Ball is in midfield (0.0, 0.0), both teams are equidistant and in their own halves — blue builds play with central control and spacing."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="179.0" y="63.0" width="10" height="10" rx="2" class="red"/><rect x="125.0" y="33.0" width="10" height="10" rx="2" class="red"/><rect x="125.0" y="93.0" width="10" height="10" rx="2" class="red"/><circle cx="16.0" cy="68.0" r="6" class="blue"/><text x="16.0" y="71.5">1</text><circle cx="70.0" cy="38.0" r="6" class="blue"/><text x="70.0" y="41.5">2</text><circle cx="70.0" cy="98.0" r="6" class="blue"/><text x="70.0" y="101.5">3</text><circle cx="100.0" cy="68.0" r="3.5" class="ball"/></svg><figcaption>default<br><span class="ex">Spielaufbau</span></figcaption></figure><figure title="Red has the ball in their half and is advancing toward the blue goal, while blue&#x27;s bots are out of position and the goalie is far from the action."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="125.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="95.0" y="23.0" width="10" height="10" rx="2" class="red"/><rect x="75.0" y="93.0" width="10" height="10" rx="2" class="red"/><circle cx="20.0" cy="68.0" r="6" class="blue"/><text x="20.0" y="71.5">1</text><circle cx="90.0" cy="38.0" r="6" class="blue"/><text x="90.0" y="41.5">2</text><circle cx="80.0" cy="88.0" r="6" class="blue"/><text x="80.0" y="91.5">3</text><circle cx="120.0" cy="58.0" r="3.5" class="ball"/></svg><figcaption>possession_lost<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Blue_1 is under pressure from red_1 and red_2, and red_3 blocks passing lanes, creating a dangerous situation near the blue goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln tb"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="111.0" y="53.0" width="10" height="10" rx="2" class="red"/><rect x="99.0" y="67.0" width="10" height="10" rx="2" class="red"/><rect x="85.0" y="43.0" width="10" height="10" rx="2" class="red"/><circle cx="90.0" cy="62.0" r="6" class="blue"/><text x="90.0" y="65.5">1</text><circle cx="80.0" cy="52.0" r="6" class="blue"/><text x="80.0" y="55.5">2</text><circle cx="60.0" cy="78.0" r="6" class="blue"/><text x="60.0" y="81.5">3</text><circle cx="109.0" cy="59.0" r="3.5" class="ball"/></svg><figcaption>pressing_trap<br><span class="ex">Bedrohung durch Rot</span></figcaption></figure><figure title="Blue has just won the ball in the opponent&#x27;s half with blue_2 closest to the ball, and there is open space toward the RED goal for a fast counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="172.1" y="57.3" width="10" height="10" rx="2" class="red"/><rect x="137.8" y="45.9" width="10" height="10" rx="2" class="red"/><rect x="153.8" y="70.6" width="10" height="10" rx="2" class="red"/><circle cx="23.1" cy="65.6" r="6" class="blue"/><text x="23.1" y="69.1">1</text><circle cx="165.7" cy="68.3" r="6" class="blue"/><text x="165.7" y="71.8">2</text><circle cx="77.4" cy="69.5" r="6" class="blue"/><text x="77.4" y="73.0">3</text><circle cx="173.1" cy="68.6" r="3.5" class="ball"/></svg><figcaption>U000<br><span class="ex">Gegenangriff</span></figcaption></figure><figure title="Blue has just won the ball in the opponent&#x27;s half with a clear path to the goal, and there is open space for a fast counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="103.8" y="48.0" width="10" height="10" rx="2" class="red"/><rect x="129.8" y="67.0" width="10" height="10" rx="2" class="red"/><rect x="172.3" y="61.0" width="10" height="10" rx="2" class="red"/><circle cx="39.1" cy="68.3" r="6" class="blue"/><text x="39.1" y="71.8">1</text><circle cx="184.7" cy="47.9" r="6" class="blue"/><text x="184.7" y="51.4">2</text><circle cx="129.2" cy="86.0" r="6" class="blue"/><text x="129.2" y="89.5">3</text><circle cx="188.5" cy="59.8" r="3.5" class="ball"/></svg><figcaption>U001<br><span class="ex">Gegenangriff</span></figcaption></figure><figure title="Blue has just won the ball in the opponent&#x27;s half with blue_2 closest to the ball, and there is open space toward the RED goal for a fast counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="103.7" y="95.0" width="10" height="10" rx="2" class="red"/><rect x="168.1" y="55.0" width="10" height="10" rx="2" class="red"/><rect x="140.2" y="50.2" width="10" height="10" rx="2" class="red"/><circle cx="38.2" cy="68.4" r="6" class="blue"/><text x="38.2" y="71.9">1</text><circle cx="169.5" cy="69.0" r="6" class="blue"/><text x="169.5" y="72.5">2</text><circle cx="69.4" cy="55.2" r="6" class="blue"/><text x="69.4" y="58.7">3</text><circle cx="177.3" cy="67.1" r="3.5" class="ball"/></svg><figcaption>U002<br><span class="ex">Gegenangriff</span></figcaption></figure><figure title="The ball is deep in the opponent&#x27;s half (X=4.4), and blue_2 is the closest blue bot (0.4m) with possession. This aligns with an attacking situation where the ball is in the opponent&#x27;s half and blue has control."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="181.8" y="62.8" width="10" height="10" rx="2" class="red"/><rect x="125.0" y="61.4" width="10" height="10" rx="2" class="red"/><rect x="172.0" y="66.0" width="10" height="10" rx="2" class="red"/><circle cx="43.1" cy="68.0" r="6" class="blue"/><text x="43.1" y="71.5">1</text><circle cx="180.3" cy="61.5" r="6" class="blue"/><text x="180.3" y="65.0">2</text><circle cx="69.3" cy="68.7" r="6" class="blue"/><text x="69.3" y="72.2">3</text><circle cx="187.5" cy="58.1" r="3.5" class="ball"/></svg><figcaption>U003<br><span class="ex">Angriff vor dem Strafraum</span></figcaption></figure><figure title="Blue is outnumbered near the ball (1 blue vs 2 red within 2m) and must defend against a red attack in their own half."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="179.8" y="65.0" width="10" height="10" rx="2" class="red"/><rect x="104.4" y="35.2" width="10" height="10" rx="2" class="red"/><rect x="168.0" y="73.0" width="10" height="10" rx="2" class="red"/><circle cx="39.4" cy="69.9" r="6" class="blue"/><text x="39.4" y="73.4">1</text><circle cx="173.8" cy="69.9" r="6" class="blue"/><text x="173.8" y="73.4">2</text><circle cx="133.5" cy="67.7" r="6" class="blue"/><text x="133.5" y="71.2">3</text><circle cx="188.8" cy="80.6" r="3.5" class="ball"/></svg><figcaption>U004<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball (2 red vs 1 blue within 2m), requiring defensive positioning between the ball and the goal."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="180.2" y="62.7" width="10" height="10" rx="2" class="red"/><rect x="110.0" y="91.5" width="10" height="10" rx="2" class="red"/><rect x="168.4" y="83.6" width="10" height="10" rx="2" class="red"/><circle cx="62.9" cy="72.6" r="6" class="blue"/><text x="62.9" y="76.1">1</text><circle cx="178.4" cy="75.6" r="6" class="blue"/><text x="178.4" y="79.1">2</text><circle cx="67.7" cy="80.2" r="6" class="blue"/><text x="67.7" y="83.7">3</text><circle cx="190.0" cy="74.7" r="3.5" class="ball"/></svg><figcaption>U005<br><span class="ex">Verteidigung</span></figcaption></figure><figure title="The ball is in the opponent&#x27;s half near the goal, and blue has possession with a bot (blue_2) close to the ball, indicating an attacking situation."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="106.1" y="30.9" width="10" height="10" rx="2" class="red"/><rect x="163.4" y="75.5" width="10" height="10" rx="2" class="red"/><rect x="157.0" y="23.1" width="10" height="10" rx="2" class="red"/><circle cx="41.2" cy="75.1" r="6" class="blue"/><text x="41.2" y="78.6">1</text><circle cx="162.2" cy="73.7" r="6" class="blue"/><text x="162.2" y="77.2">2</text><circle cx="122.5" cy="84.9" r="6" class="blue"/><text x="122.5" y="88.4">3</text><circle cx="170.8" cy="71.3" r="3.5" class="ball"/></svg><figcaption>U007<br><span class="ex">Angriff vor dem Strafraum</span></figcaption></figure><figure title="Red has the ball deep in Blue&#x27;s half, and Blue is outnumbered near the ball. Blue must zone-defend and position bots between the ball and their own goal, with deep cover ready to intercept a potential counterattack."><svg viewBox="0 0 200 136" role="img"><rect x="10" y="8" width="180" height="120" class="ln um"/><line x1="100" y1="8" x2="100" y2="128" class="ln"/><rect x="5" y="56" width="5" height="24" class="gb"/><rect x="190" y="56" width="5" height="24" class="gr"/><rect x="105.8" y="31.4" width="10" height="10" rx="2" class="red"/><rect x="178.2" y="71.4" width="10" height="10" rx="2" class="red"/><rect x="163.9" y="96.8" width="10" height="10" rx="2" class="red"/><circle cx="45.0" cy="100.3" r="6" class="blue"/><text x="45.0" y="103.8">1</text><circle cx="163.7" cy="94.6" r="6" class="blue"/><text x="163.7" y="98.1">2</text><circle cx="135.1" cy="127.9" r="6" class="blue"/><text x="135.1" y="131.4">3</text><circle cx="189.8" cy="61.2" r="3.5" class="ball"/></svg><figcaption>U008<br><span class="ex">Verteidigung</span></figcaption></figure></div></div>
+<h2>5 · Prüfung durch den Fußballexperten</h2><div class="lead">Zugewiesene Klasse und Urteil des Fußballexperten (LLM mit Soccer-Knowledge-Powerfile) stimmen bei <b>32%</b> der Situationen überein (immer „Verteidigung“ raten: 62%). ARI Cluster ↔ Experte: 0,06.<br>Nur die 15 Taktiktafeln (Ihre Basis): 6 Klassen, Silhouette 0,315, Übereinstimmung mit dem Experten 53%.</div>
+<h2>6 · Detektion im Spiel + Spielstand</h2><div class="lead">Jede der 130 KI-Entscheidungen meines 10-Minuten-Spiels → Merkmale → Cluster mit dem kleinsten mittleren Gower-Abstand → Klasse; dazu die Spielweise aus Spielstand und Restzeit (Rückstand ≤ 120 s → DRÜCKEN, Führung ≤ 120 s → SICHERN).</div><div class="tl"><div title="t=4.3 s · Verteidigung · 0:0 · NORMAL" style="left:0.72%;background:#1f9aa0"></div><div title="t=8.2 s · Verteidigung · 0:0 · NORMAL" style="left:1.38%;background:#c94040"></div><div title="t=11.9 s · Verteidigung · 0:0 · NORMAL" style="left:2.00%;background:#1f9aa0"></div><div title="t=15.3 s · Verteidigung · 0:0 · NORMAL" style="left:2.57%;background:#1f9aa0"></div><div title="t=19.3 s · Verteidigung · 0:0 · NORMAL" style="left:3.24%;background:#1f9aa0"></div><div title="t=23.3 s · Verteidigung · 0:0 · NORMAL" style="left:3.91%;background:#1f9aa0"></div><div title="t=27.4 s · Verteidigung · 0:0 · NORMAL" style="left:4.60%;background:#1f9aa0"></div><div title="t=31.4 s · Verteidigung · 0:0 · NORMAL" style="left:5.27%;background:#1f9aa0"></div><div title="t=35.3 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:5.92%;background:#8a5cc2"></div><div title="t=39.3 s · Spielaufbau · 0:0 · NORMAL" style="left:6.60%;background:#e8930c"></div><div title="t=54.7 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:9.18%;background:#8a5cc2"></div><div title="t=59.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:9.90%;background:#8a5cc2"></div><div title="t=63.2 s · Spielaufbau · 0:0 · NORMAL" style="left:10.61%;background:#e8930c"></div><div title="t=67.3 s · Spielaufbau · 0:0 · NORMAL" style="left:11.30%;background:#e8930c"></div><div title="t=71.3 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:11.97%;background:#8a5cc2"></div><div title="t=75.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:12.67%;background:#8a5cc2"></div><div title="t=79.6 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:13.36%;background:#8a5cc2"></div><div title="t=83.8 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:14.07%;background:#8a5cc2"></div><div title="t=87.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:14.75%;background:#8a5cc2"></div><div title="t=91.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:15.42%;background:#8a5cc2"></div><div title="t=96.1 s · Spielaufbau · 0:0 · NORMAL" style="left:16.13%;background:#e8930c"></div><div title="t=101.1 s · Spielaufbau · 0:0 · NORMAL" style="left:16.97%;background:#e8930c"></div><div title="t=105.3 s · Spielaufbau · 0:0 · NORMAL" style="left:17.67%;background:#e8930c"></div><div title="t=109.1 s · Spielaufbau · 0:0 · NORMAL" style="left:18.31%;background:#e8930c"></div><div title="t=113.0 s · Spielaufbau · 0:0 · NORMAL" style="left:18.97%;background:#e8930c"></div><div title="t=116.9 s · Spielaufbau · 0:0 · NORMAL" style="left:19.62%;background:#e8930c"></div><div title="t=120.7 s · Spielaufbau · 0:0 · NORMAL" style="left:20.26%;background:#e8930c"></div><div title="t=124.6 s · Spielaufbau · 0:0 · NORMAL" style="left:20.91%;background:#e8930c"></div><div title="t=128.4 s · Spielaufbau · 0:0 · NORMAL" style="left:21.55%;background:#e8930c"></div><div title="t=132.3 s · Spielaufbau · 0:0 · NORMAL" style="left:22.21%;background:#e8930c"></div><div title="t=137.1 s · Spielaufbau · 0:0 · NORMAL" style="left:23.01%;background:#e8930c"></div><div title="t=141.4 s · Spielaufbau · 0:0 · NORMAL" style="left:23.73%;background:#e8930c"></div><div title="t=145.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:24.42%;background:#2f7fd1"></div><div title="t=149.8 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:25.14%;background:#8a5cc2"></div><div title="t=165.5 s · Spielaufbau · 0:0 · NORMAL" style="left:27.78%;background:#e8930c"></div><div title="t=170.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:28.53%;background:#2f7fd1"></div><div title="t=172.3 s · Spielaufbau · 0:0 · NORMAL" style="left:28.92%;background:#e8930c"></div><div title="t=176.6 s · Spielaufbau · 0:0 · NORMAL" style="left:29.64%;background:#e8930c"></div><div title="t=178.4 s · Spielaufbau · 0:0 · NORMAL" style="left:29.94%;background:#e8930c"></div><div title="t=182.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:30.63%;background:#8a5cc2"></div><div title="t=186.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:31.37%;background:#2f7fd1"></div><div title="t=191.2 s · Spielaufbau · 0:0 · NORMAL" style="left:32.09%;background:#e8930c"></div><div title="t=195.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:32.81%;background:#2f7fd1"></div><div title="t=197.7 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:33.18%;background:#2f7fd1"></div><div title="t=201.6 s · Spielaufbau · 0:0 · NORMAL" style="left:33.84%;background:#e8930c"></div><div title="t=205.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:34.56%;background:#2f7fd1"></div><div title="t=208.3 s · Spielaufbau · 0:0 · NORMAL" style="left:34.96%;background:#e8930c"></div><div title="t=213.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:35.75%;background:#8a5cc2"></div><div title="t=217.3 s · Spielaufbau · 0:0 · NORMAL" style="left:36.47%;background:#e8930c"></div><div title="t=221.7 s · Spielaufbau · 0:0 · NORMAL" style="left:37.21%;background:#e8930c"></div><div title="t=225.7 s · Spielaufbau · 0:0 · NORMAL" style="left:37.88%;background:#e8930c"></div><div title="t=230.0 s · Spielaufbau · 0:0 · NORMAL" style="left:38.60%;background:#e8930c"></div><div title="t=233.8 s · Spielaufbau · 0:0 · NORMAL" style="left:39.24%;background:#e8930c"></div><div title="t=237.7 s · Spielaufbau · 0:0 · NORMAL" style="left:39.90%;background:#e8930c"></div><div title="t=241.4 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:40.52%;background:#2f7fd1"></div><div title="t=245.7 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:41.24%;background:#2f7fd1"></div><div title="t=249.7 s · Spielaufbau · 0:0 · NORMAL" style="left:41.91%;background:#e8930c"></div><div title="t=254.2 s · Spielaufbau · 0:0 · NORMAL" style="left:42.67%;background:#e8930c"></div><div title="t=259.4 s · Spielaufbau · 0:0 · NORMAL" style="left:43.54%;background:#e8930c"></div><div title="t=263.9 s · Spielaufbau · 0:0 · NORMAL" style="left:44.29%;background:#e8930c"></div><div title="t=267.8 s · Zusammenballung · 0:0 · NORMAL" style="left:44.95%;background:#3b9b5a"></div><div title="t=272.2 s · Zusammenballung · 0:0 · NORMAL" style="left:45.69%;background:#3b9b5a"></div><div title="t=276.5 s · Spielaufbau · 0:0 · NORMAL" style="left:46.41%;background:#e8930c"></div><div title="t=280.4 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:47.06%;background:#8a5cc2"></div><div title="t=284.8 s · Spielaufbau · 0:0 · NORMAL" style="left:47.80%;background:#e8930c"></div><div title="t=289.3 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:48.56%;background:#8a5cc2"></div><div title="t=293.4 s · Spielaufbau · 0:0 · NORMAL" style="left:49.24%;background:#e8930c"></div><div title="t=297.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:50.00%;background:#8a5cc2"></div><div title="t=302.4 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:50.76%;background:#8a5cc2"></div><div title="t=306.7 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:51.48%;background:#8a5cc2"></div><div title="t=311.3 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:52.25%;background:#8a5cc2"></div><div title="t=315.8 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:53.00%;background:#8a5cc2"></div><div title="t=320.2 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:53.74%;background:#8a5cc2"></div><div title="t=324.8 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:54.51%;background:#8a5cc2"></div><div title="t=329.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:55.22%;background:#8a5cc2"></div><div title="t=333.3 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:55.94%;background:#8a5cc2"></div><div title="t=337.8 s · Verteidigung · 0:0 · NORMAL" style="left:56.70%;background:#c94040"></div><div title="t=342.3 s · Verteidigung · 0:0 · NORMAL" style="left:57.45%;background:#1f9aa0"></div><div title="t=346.8 s · Verteidigung · 0:0 · NORMAL" style="left:58.21%;background:#1f9aa0"></div><div title="t=351.4 s · Verteidigung · 0:0 · NORMAL" style="left:58.98%;background:#1f9aa0"></div><div title="t=356.1 s · Verteidigung · 0:0 · NORMAL" style="left:59.77%;background:#1f9aa0"></div><div title="t=360.7 s · Verteidigung · 0:0 · NORMAL" style="left:60.54%;background:#1f9aa0"></div><div title="t=365.3 s · Verteidigung · 0:0 · NORMAL" style="left:61.31%;background:#1f9aa0"></div><div title="t=369.9 s · Verteidigung · 0:0 · NORMAL" style="left:62.08%;background:#1f9aa0"></div><div title="t=374.4 s · Verteidigung · 0:0 · NORMAL" style="left:62.84%;background:#1f9aa0"></div><div title="t=379.1 s · Verteidigung · 0:0 · NORMAL" style="left:63.63%;background:#1f9aa0"></div><div title="t=383.6 s · Verteidigung · 0:0 · NORMAL" style="left:64.38%;background:#c94040"></div><div title="t=388.2 s · Spielaufbau · 0:0 · NORMAL" style="left:65.16%;background:#e8930c"></div><div title="t=392.6 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:65.89%;background:#8a5cc2"></div><div title="t=397.1 s · Spielaufbau · 0:0 · NORMAL" style="left:66.65%;background:#e8930c"></div><div title="t=401.6 s · Spielaufbau · 0:0 · NORMAL" style="left:67.41%;background:#e8930c"></div><div title="t=405.9 s · Spielaufbau · 0:0 · NORMAL" style="left:68.13%;background:#e8930c"></div><div title="t=409.9 s · Spielaufbau · 0:0 · NORMAL" style="left:68.80%;background:#e8930c"></div><div title="t=414.4 s · Spielaufbau · 0:0 · NORMAL" style="left:69.55%;background:#e8930c"></div><div title="t=419.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:70.33%;background:#2f7fd1"></div><div title="t=423.4 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:71.06%;background:#2f7fd1"></div><div title="t=440.1 s · Spielaufbau · 0:0 · NORMAL" style="left:73.87%;background:#e8930c"></div><div title="t=445.1 s · Spielaufbau · 0:0 · NORMAL" style="left:74.71%;background:#e8930c"></div><div title="t=450.7 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:75.65%;background:#2f7fd1"></div><div title="t=455.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:76.45%;background:#8a5cc2"></div><div title="t=460.2 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:77.24%;background:#2f7fd1"></div><div title="t=464.1 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:77.90%;background:#8a5cc2"></div><div title="t=468.3 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:78.60%;background:#8a5cc2"></div><div title="t=472.7 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:79.34%;background:#8a5cc2"></div><div title="t=477.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:80.14%;background:#2f7fd1"></div><div title="t=481.4 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:80.80%;background:#8a5cc2"></div><div title="t=485.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:81.40%;background:#8a5cc2"></div><div title="t=489.4 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:82.14%;background:#2f7fd1"></div><div title="t=493.2 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:82.78%;background:#2f7fd1"></div><div title="t=497.8 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:83.55%;background:#2f7fd1"></div><div title="t=501.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:84.24%;background:#8a5cc2"></div><div title="t=506.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:84.93%;background:#2f7fd1"></div><div title="t=510.6 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:85.70%;background:#2f7fd1"></div><div title="t=514.6 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:86.37%;background:#2f7fd1"></div><div title="t=518.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:87.09%;background:#8a5cc2"></div><div title="t=522.9 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:87.76%;background:#2f7fd1"></div><div title="t=527.0 s · Spielaufbau · 0:0 · NORMAL" style="left:88.45%;background:#e8930c"></div><div title="t=531.0 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:89.12%;background:#8a5cc2"></div><div title="t=534.5 s · Spielaufbau · 0:0 · NORMAL" style="left:89.71%;background:#e8930c"></div><div title="t=538.6 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:90.40%;background:#8a5cc2"></div><div title="t=542.2 s · Spielaufbau · 0:0 · NORMAL" style="left:91.00%;background:#e8930c"></div><div title="t=546.5 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:91.73%;background:#8a5cc2"></div><div title="t=550.6 s · Bedrohung durch Rot · 0:0 · NORMAL" style="left:92.41%;background:#2f7fd1"></div><div title="t=568.9 s · Spielaufbau · 0:1 · DRÜCKEN" style="left:95.49%;background:#e8930c"></div><div title="t=573.5 s · Verteidigung · 0:1 · DRÜCKEN" style="left:96.26%;background:#1f9aa0"></div><div title="t=577.7 s · Spielaufbau · 0:1 · DRÜCKEN" style="left:96.96%;background:#e8930c"></div><div title="t=582.0 s · Bedrohung durch Rot · 0:1 · DRÜCKEN" style="left:97.68%;background:#8a5cc2"></div><div title="t=586.3 s · Bedrohung durch Rot · 0:1 · DRÜCKEN" style="left:98.41%;background:#8a5cc2"></div><div title="t=590.6 s · Bedrohung durch Rot · 0:1 · DRÜCKEN" style="left:99.13%;background:#8a5cc2"></div><div title="t=595.8 s · Spielaufbau · 0:1 · DRÜCKEN" style="left:100.00%;background:#e8930c"></div></div><div class="sub">Bedrohung durch Rot: 59 (45 %) · Spielaufbau: 49 (38 %) · Verteidigung: 20 (15 %) · Zusammenballung: 2 (2 %)</div><div class="lead">Äquivalenzklasse = Klasse × Spielweise. Zahlen = Entscheidungen im Testspiel:</div><div class="tw"><table class="small"><tr><th></th><th>NORMAL</th><th>DRÜCKEN</th><th>SICHERN</th></tr><tr><td>Spielaufbau</td><td class="hit">46</td><td class="hit">3</td><td class="gap">–</td></tr><tr><td>Zusammenballung</td><td class="hit">2</td><td class="gap">–</td><td class="gap">–</td></tr><tr><td>Bedrohung durch Rot</td><td class="hit">56</td><td class="hit">3</td><td class="gap">–</td></tr><tr><td>Verteidigung</td><td class="hit">19</td><td class="hit">1</td><td class="gap">–</td></tr></table></div>
+<div class="box"><b>Grenzen:</b> 47 Situationen sind wenig; Regeln und Schwellen der Klassenzuweisung sind ein Vorschlag und gehören geprüft. Taktiktafeln haben keinen Spielstand, für DRÜCKEN/SICHERN gibt es keine Samples. Die überarbeiteten Taktiktafeln ersetzen die Daten, die Methode bleibt.</div>
+</main></body></html>

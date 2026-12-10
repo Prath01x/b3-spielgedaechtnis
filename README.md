@@ -21,12 +21,14 @@ Qwen (qwen2.5:3b) and the simulation stay unchanged.
 | Football expert: LLM + soccer-knowledge power file + Expert analysis classifies every situation, proposes class names | `football_expert.py` → `results/expert_labels.json` | draft, prof confirms |
 | Equivalence class = situation class × game state (Führung/Unentschieden/Rückstand × Schlussphase → NORMAL/DRÜCKEN/SICHERN) | `cluster_boards.py` | draft |
 | Detection: class of the current situation + game state | `cluster_boards.py` → `results/detection.csv` | prototype on a 10-min match |
+| **Draft 3 (feedback 10.12.)**: 13 features in team vocabulary (no duplicates, KPI definitions), Gower distance + HAC (average), slicing at k = 6, every cluster gets a class, zonal/man marking + build-up/kick-and-rush | `classes_v2.py` → `klassen_v3.html`, `klassen_v3_en.html`, `results/v3_*` | draft 3 |
 | Rerun with the 18 revised boards | – | waiting for the boards |
 
 ## Files
 | File | What it does |
 |---|---|
 | `cluster_boards.py` | Classification card: ground truth, clustering (A/B), expert comparison, game state, detection, writes `cluster_view.html` |
+| `classes_v2.py` | Draft 3 after the prof's feedback: new features, Gower + HAC, slicing, class assignment, expert check, detection; writes `klassen_v3.html` (de) and `klassen_v3_en.html` (en) |
 | `method_section.py` | The "Methode / Method" section of the page: formulas + worked example with the real numbers |
 | `page_en.py` | Makes the English copy `cluster_view_en.html` of the German result page |
 | `football_expert.py` | The "football expert": local LLM (default `qwen3:14b` via Ollama) labels each situation with one of the prof's classes |

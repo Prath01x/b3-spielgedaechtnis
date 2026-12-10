@@ -1,0 +1,326 @@
+{
+ "k": 6,
+ "silhouette": {
+  "2": 0.434,
+  "3": 0.392,
+  "4": 0.277,
+  "5": 0.312,
+  "6": 0.301,
+  "7": 0.3,
+  "8": 0.294,
+  "9": 0.308
+ },
+ "agree_expert": 0.3191489361702128,
+ "ari": 0.059,
+ "majority": 0.6170212765957447,
+ "classes": [
+  {
+   "cluster": 1,
+   "class": "UNTER_BEDROHUNG",
+   "style": "RAUM",
+   "options": [
+    "PASS"
+   ],
+   "n": 14,
+   "members": [
+    "U009",
+    "U010",
+    "U011",
+    "U012",
+    "U013",
+    "U014",
+    "U015",
+    "U016",
+    "U017",
+    "U018",
+    "U019",
+    "U020",
+    "U021",
+    "U030"
+   ],
+   "votes": {
+    "VERTEIDIGUNG": 12,
+    "UNTER_BEDROHUNG": 2
+   },
+   "profile": {
+    "n": 14,
+    "possession": "red",
+    "zone": 0,
+    "lane": "own_half",
+    "cluster_share": 0.5,
+    "numbers_at_ball": 0.0,
+    "free_man": 2.588904594949586,
+    "pass_length": 2.9778393812931876,
+    "dribble_space": 0.6094614008922448,
+    "shot_lane": 1.0,
+    "mark_distance": 2.7215129675766274,
+    "cover": 0.0,
+    "goal_cover": 1.2947199624524757,
+    "red_threat": 1.1131787794206007
+   }
+  },
+  {
+   "cluster": 2,
+   "class": "SPIELAUFBAU",
+   "style": "AUFBAU",
+   "options": [
+    "DRIBBLING",
+    "PASS"
+   ],
+   "n": 12,
+   "members": [
+    "fast_counter",
+    "goalie_distribution",
+    "U022",
+    "U023",
+    "U024",
+    "U025",
+    "U026",
+    "U027",
+    "U028",
+    "U029",
+    "U031",
+    "U032"
+   ],
+   "votes": {
+    "VERTEIDIGUNG": 6,
+    "SPIELAUFBAU": 4,
+    "ZUSAMMENBALLUNG": 2
+   },
+   "profile": {
+    "n": 12,
+    "possession": "blue",
+    "zone": 0,
+    "lane": "own_half",
+    "cluster_share": 0.4166666666666667,
+    "numbers_at_ball": 1.5,
+    "free_man": 2.223467360326138,
+    "pass_length": 2.6315311210034853,
+    "dribble_space": 1.5711003241033568,
+    "shot_lane": 1.0,
+    "mark_distance": 3.4454964332338163,
+    "cover": 0.0,
+    "goal_cover": 0.8142639735386079,
+    "red_threat": 2.218202791967765
+   }
+  },
+  {
+   "cluster": 3,
+   "class": "ZUSAMMENBALLUNG",
+   "style": "RAUM",
+   "options": [
+    "PASS"
+   ],
+   "n": 3,
+   "members": [
+    "attack_wing",
+    "long_shot",
+    "overload"
+   ],
+   "votes": {
+    "ANGRIFF": 2,
+    "VERTEIDIGUNG": 1
+   },
+   "profile": {
+    "n": 3,
+    "possession": "red",
+    "zone": 3,
+    "lane": "wing",
+    "cluster_share": 1.0,
+    "numbers_at_ball": -1.0,
+    "free_man": 5.1478150704935,
+    "pass_length": 7.2034713853808015,
+    "dribble_space": 1.3509256086106298,
+    "shot_lane": 1.0,
+    "mark_distance": 3.1622776601683795,
+    "cover": 3.0,
+    "goal_cover": 0.5,
+    "red_threat": 5.5901699437494745
+   }
+  },
+  {
+   "cluster": 4,
+   "class": "VERTEIDIGUNG",
+   "style": "RAUM",
+   "options": [
+    "PASS"
+   ],
+   "n": 2,
+   "members": [
+    "deep_cross",
+    "wing_switch"
+   ],
+   "votes": {
+    "VERTEIDIGUNG": 2
+   },
+   "profile": {
+    "n": 2,
+    "possession": "red",
+    "zone": 2,
+    "lane": "wing",
+    "cluster_share": 0.0,
+    "numbers_at_ball": -1.5,
+    "free_man": 2.0066372975210776,
+    "pass_length": 5.119822043472358,
+    "dribble_space": 0.9301162633521314,
+    "shot_lane": 0.5,
+    "mark_distance": 2.504987562112089,
+    "cover": 3.0,
+    "goal_cover": 0.5,
+    "red_threat": 4.663949041590226
+   }
+  },
+  {
+   "cluster": 5,
+   "class": "UNTER_BEDROHUNG",
+   "style": "RAUM",
+   "options": [
+    "PASS"
+   ],
+   "n": 3,
+   "members": [
+    "contain_delay",
+    "defensive_crisis",
+    "high_line"
+   ],
+   "votes": {
+    "VERTEIDIGUNG": 2,
+    "UNTER_BEDROHUNG": 1
+   },
+   "profile": {
+    "n": 3,
+    "possession": "red",
+    "zone": 1,
+    "lane": "own_half",
+    "cluster_share": 0.0,
+    "numbers_at_ball": 0.0,
+    "free_man": 1.47648230602334,
+    "pass_length": 1.7670597047072292,
+    "dribble_space": 0.32015621187164256,
+    "shot_lane": 0.0,
+    "mark_distance": 1.969771560359221,
+    "cover": 3.0,
+    "goal_cover": 1.044030650891055,
+    "red_threat": 2.8284271247461903
+   }
+  },
+  {
+   "cluster": 6,
+   "class": "VERTEIDIGUNG",
+   "style": "MANN",
+   "options": [
+    "PASS",
+    "SCHUSS"
+   ],
+   "n": 13,
+   "members": [
+    "attack_center",
+    "def_transition",
+    "default",
+    "possession_lost",
+    "pressing_trap",
+    "U000",
+    "U001",
+    "U002",
+    "U003",
+    "U004",
+    "U005",
+    "U007",
+    "U008"
+   ],
+   "votes": {
+    "VERTEIDIGUNG": 6,
+    "GEGENANGRIFF": 3,
+    "ANGRIFF": 2,
+    "SPIELAUFBAU": 1,
+    "UNTER_BEDROHUNG": 1
+   },
+   "profile": {
+    "n": 13,
+    "possession": "red",
+    "zone": 4,
+    "lane": "centre",
+    "cluster_share": 0.07692307692307693,
+    "numbers_at_ball": -1.0,
+    "free_man": 2.307702970488186,
+    "pass_length": 3.2062439083762797,
+    "dribble_space": 0.3535533905932738,
+    "shot_lane": 0.0,
+    "mark_distance": 0.8602325267042626,
+    "cover": 3.0,
+    "goal_cover": 1.4530774239523507,
+    "red_threat": 5.279648189036842
+   }
+  }
+ ],
+ "boards_only": {
+  "k": 6,
+  "silhouette": {
+   "2": 0.274,
+   "3": 0.257,
+   "4": 0.241,
+   "5": 0.28,
+   "6": 0.315,
+   "7": 0.281,
+   "8": 0.281,
+   "9": 0.263
+  },
+  "agree_expert": 0.5333333333333333,
+  "classes": [
+   {
+    "class": "SPIELAUFBAU",
+    "members": [
+     "fast_counter",
+     "goalie_distribution"
+    ]
+   },
+   {
+    "class": "UNTER_BEDROHUNG",
+    "members": [
+     "contain_delay",
+     "defensive_crisis",
+     "high_line"
+    ]
+   },
+   {
+    "class": "ZUSAMMENBALLUNG",
+    "members": [
+     "attack_wing",
+     "long_shot",
+     "overload"
+    ]
+   },
+   {
+    "class": "VERTEIDIGUNG",
+    "members": [
+     "attack_center",
+     "default"
+    ]
+   },
+   {
+    "class": "VERTEIDIGUNG",
+    "members": [
+     "def_transition",
+     "possession_lost",
+     "pressing_trap"
+    ]
+   },
+   {
+    "class": "VERTEIDIGUNG",
+    "members": [
+     "deep_cross",
+     "wing_switch"
+    ]
+   }
+  ]
+ },
+ "detection": {
+  "VERTEIDIGUNG / NORMAL": 19,
+  "UNTER_BEDROHUNG / NORMAL": 56,
+  "SPIELAUFBAU / NORMAL": 46,
+  "ZUSAMMENBALLUNG / NORMAL": 2,
+  "SPIELAUFBAU / DRÜCKEN": 3,
+  "VERTEIDIGUNG / DRÜCKEN": 1,
+  "UNTER_BEDROHUNG / DRÜCKEN": 3
+ }
+}
