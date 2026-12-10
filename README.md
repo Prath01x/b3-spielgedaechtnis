@@ -27,6 +27,7 @@ Qwen (qwen2.5:3b) and the simulation stay unchanged.
 | File | What it does |
 |---|---|
 | `cluster_boards.py` | Classification card: ground truth, clustering (A/B), expert comparison, game state, detection, writes `cluster_view.html` |
+| `method_section.py` | The "Methode / Method" section of the page: formulas + worked example with the real numbers |
 | `page_en.py` | Makes the English copy `cluster_view_en.html` of the German result page |
 | `football_expert.py` | The "football expert": local LLM (default `qwen3:14b` via Ollama) labels each situation with one of the prof's classes |
 | `game_memory.py` | Shared helpers: load test cases, position distance, retrieval, sample format |

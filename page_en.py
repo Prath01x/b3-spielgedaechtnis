@@ -132,6 +132,7 @@ PHRASES = [
      "<b>Questions:</b> Are the proposed names right? Is a class missing? Should we use A (boards only) or B (with transition moments)?"),
     ("Kann es Taktiktafeln mit Spielstand und Restzeit geben (für DRÜCKEN / SICHERN)?",
      "Can there be tactic boards with a score and time left (for PUSH / SECURE)?"),
+    (" · Klasse ", " · class "),
     ("Noch keine Urteile:", "No judgements yet:"), (" ausführen.", "."),
     # two expert reasons the LLM wrote in German
     ("sind nur 0.4m voneinander entfernt, was zu taktischer Verstopfung führt und die Optionen begrenzt, "
@@ -148,8 +149,10 @@ WORDS = [("unter Bedrohung", "under threat"), ("Gegenangriff", "counterattack"),
          ("Taktiktafel", "tactic board"), ("Umschaltmoment", "transition moment")]
 
 
-def to_english(src, dst):
+def to_english(src, dst, blocks=()):
     page = open(src, encoding="utf-8").read()
+    for de, en in blocks:  # whole blocks first (built in both languages)
+        page = page.replace(de, en)
     for de, en in sorted(PHRASES, key=lambda p: -len(p[0])):
         page = page.replace(de, en)
     page = re.sub(r"(\d+) von (\d+)", r"\1 of \2", page)

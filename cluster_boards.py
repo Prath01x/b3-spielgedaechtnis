@@ -420,7 +420,9 @@ def write_page(result, models, expert, det):
                     f'<div class="sub">Spielstand: {", ".join(f"{k} {v}" for k, v in states.items())} · Spielweise: '
                     f'{", ".join(f"{k} {v}" for k, v in result["styles"].items())}</div>')
 
-    feats = "".join(f"<li><code>{k}</code>: {html.escape(v)}</li>" for k, v in FEATURES)
+    from method_section import method_html
+    method_de = method_html("de", models, expert, FEATURES, "attack_center")
+    method_en = method_html("en", models, expert, FEATURES, "attack_center")
     page = f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Äquivalenzklassen</title><style>
 :root{{--bg:#faf9f5;--card:#fff;--tx:#1f1e1d;--mu:#6b6a65;--bd:#dedcd4;--blue:#2f7fd1;--red:#d64545;--amb:#e8930c;--ok:#e3f1e6;--gap:#f6f1e7}}
@@ -440,10 +442,11 @@ figure text{{font-size:8px;fill:#fff;text-anchor:middle}}.dendro{{overflow-x:aut
 .tl{{position:relative;height:30px;background:var(--card);border:1px solid var(--bd);border-radius:8px;margin:4px 0}}.tl div{{position:absolute;top:4px;bottom:4px;width:4px;border-radius:2px}}
 .tw{{overflow-x:auto}}table{{border-collapse:collapse;font-size:13px;margin:8px 0;background:var(--card)}}th,td{{border:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:top}}
 table.small td,table.small th{{text-align:center}}td.hit{{background:var(--ok)}}td.gap{{background:var(--gap);color:var(--mu)}}
-details{{margin-top:8px}}summary{{cursor:pointer;color:var(--blue)}}code{{font-family:ui-monospace,Consolas,monospace;font-size:13px}}
+details{{margin-top:8px}}.math{{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin:8px 0;font:17px/1.8 Cambria,Georgia,serif;overflow-x:auto}}.f{{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}}.f>span:first-child{{border-bottom:1px solid currentColor;padding:0 4px}}h3{{font-size:17px;margin:20px 0 4px}}.steps-ol{{font-size:14px;margin:4px 0 8px}}nav.top{{font-size:14px;margin:6px 0}}summary{{cursor:pointer;color:var(--blue)}}code{{font-family:ui-monospace,Consolas,monospace;font-size:13px}}
 </style></head><body><main>
 <h1>Äquivalenzklassen der Spielsituationen · Entwurf 2</h1>
 <div class="lead">B3 · Klassifikation (KW 48–50) · {result["n_boards"]} Taktiktafeln (3vs3) + {result["n_moments"]} Umschaltmomente · Stand {DATE}</div>
+<nav class="top"><a href="#method">→ Methode: so wird gerechnet</a></nav>
 <div class="steps"><div><b>1 · Ground Truth</b><br>Positionen + Expert-Analyse aller Situationen in einer Tabelle</div>
 <div><b>2 · Clusteranalyse</b><br>A: nur Taktiktafeln · B: Tafeln + Umschaltmomente · nur gemessene Merkmale</div>
 <div><b>3 · Fußballexperte</b><br>LLM mit Soccer-Knowledge-Powerfile + Expert-Analyse ordnet jede Situation ein und schlägt Namen vor; Sie bestätigen</div>
@@ -466,7 +469,7 @@ Angriff vor dem Strafraum, Gegenangriff, Verteidigung, Spielaufbau (freier Passp
 {class_cards(B, expert, "B")}
 {matrix}
 {timeline}
-<h2>Merkmale (nur gemessen, keine Schwellenwerte)</h2><ul>{feats}</ul>
+{method_de}
 <div class="box"><b>Grenzen:</b> wenige Daten ({result["n_boards"]} bzw. {result["n_items"]} Situationen); der Fußballexperte ist ein lokales LLM,
 seine Urteile sind ein Vorschlag. Restzeit: <code>match_state</code> hat keine Spieluhr, gerechnet mit {result["match_length"]} s Spiellänge.
 Konter und freier Anspielpunkt sind noch keine eigenen Merkmale. Die überarbeiteten 18 Taktiktafeln ersetzen die Daten, die Methode bleibt gleich.<br>
@@ -476,7 +479,8 @@ Kann es Taktiktafeln mit Spielstand und Restzeit geben (für DRÜCKEN / SICHERN)
     with open(os.path.join(HERE, "cluster_view.html"), "w", encoding="utf-8") as f:
         f.write(page)
     from page_en import to_english
-    to_english(os.path.join(HERE, "cluster_view.html"), os.path.join(HERE, "cluster_view_en.html"))
+    to_english(os.path.join(HERE, "cluster_view.html"), os.path.join(HERE, "cluster_view_en.html"),
+               [(method_de, method_en), ("→ Methode: so wird gerechnet", "→ Method: how the math works")])
 
 
 
