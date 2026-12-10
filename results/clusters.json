@@ -2,215 +2,429 @@
  "n_items": 47,
  "n_boards": 15,
  "n_moments": 32,
- "k": 5,
- "silhouette": {
-  "2": 0.26,
-  "3": 0.264,
-  "4": 0.295,
-  "5": 0.302,
-  "6": 0.256,
-  "7": 0.26,
-  "8": 0.272
- },
- "clusters": [
-  {
-   "cluster": 1,
-   "n": 8,
-   "boards": [],
-   "moments": {
-    "ball_won": 4,
-    "clearance": 1,
-    "cluster": 1,
-    "restart": 2
+ "match": "3vs3_attack_center_strat_aggro_20261126_011232",
+ "match_length": 600,
+ "endgame_s": 120,
+ "expert_n": 47,
+ "expert_model": "qwen3:14b",
+ "models": {
+  "boards": {
+   "k": 3,
+   "silhouette": {
+    "2": 0.22,
+    "3": 0.214,
+    "4": 0.195,
+    "5": 0.198,
+    "6": 0.208,
+    "7": 0.205,
+    "8": 0.197
    },
-   "typical": [
-    [
-     "Rote zwischen Ball und eigenem Tor",
-     2.88,
-     "hoch"
-    ],
-    [
-     "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
-     4.16,
-     "hoch"
-    ],
-    [
-     "mittleres x der blauen Feldspieler",
-     1.82,
-     "hoch"
-    ]
+   "ari_expert": -0.062,
+   "clusters": [
+    {
+     "cluster": 1,
+     "n": 8,
+     "boards": [
+      "contain_delay",
+      "def_transition",
+      "defensive_crisis",
+      "fast_counter",
+      "goalie_distribution",
+      "high_line",
+      "possession_lost",
+      "pressing_trap"
+     ],
+     "moments": {},
+     "typical": [
+      [
+       "mittleres x der roten Spieler",
+       0.03,
+       "niedrig"
+      ],
+      [
+       "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
+       -1.04,
+       "niedrig"
+      ],
+      [
+       "Abstand nächster Blauer zum Ball",
+       1.03,
+       "niedrig"
+      ]
+     ],
+     "words": [
+      "away",
+      "must",
+      "goalie",
+      "half",
+      "midfield",
+      "upfield",
+      "deep"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 4,
+      "UNTER_BEDROHUNG": 2,
+      "SPIELAUFBAU": 2
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "4/8"
+     }
+    },
+    {
+     "cluster": 2,
+     "n": 6,
+     "boards": [
+      "attack_center",
+      "attack_wing",
+      "default",
+      "long_shot",
+      "overload",
+      "wing_switch"
+     ],
+     "moments": {},
+     "typical": [
+      [
+       "mittleres x der roten Spieler",
+       2.63,
+       "hoch"
+      ],
+      [
+       "Abstand blue_2 – blue_3",
+       3.0,
+       "hoch"
+      ],
+      [
+       "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
+       2.06,
+       "hoch"
+      ]
+     ],
+     "words": [
+      "half",
+      "center",
+      "wing",
+      "away",
+      "goal",
+      "line",
+      "open"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 3,
+      "ANGRIFF": 2,
+      "SPIELAUFBAU": 1
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "3/6"
+     }
+    },
+    {
+     "cluster": 3,
+     "n": 1,
+     "boards": [
+      "deep_cross"
+     ],
+     "moments": {},
+     "typical": [
+      [
+       "roter minus blauer Abstand zum Ball (positiv = Blau näher)",
+       -7.16,
+       "niedrig"
+      ],
+      [
+       "Abstand nächster Blauer zum Ball",
+       7.16,
+       "hoch"
+      ],
+      [
+       "mittlerer Abstand aller 6 Roboter zum Ball",
+       5.67,
+       "hoch"
+      ]
+     ],
+     "words": [
+      "cross",
+      "attacks",
+      "post",
+      "goal",
+      "corner",
+      "about",
+      "short"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 1
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "1/1"
+     }
+    }
    ],
-   "words": [
-    "deep",
-    "opponent",
-    "half",
-    "scored",
-    "successful",
-    "transition",
-    "numbers"
-   ]
+   "detection_share": {
+    "2": 16,
+    "1": 114
+   }
   },
-  {
-   "cluster": 2,
-   "n": 22,
-   "boards": [
-    "contain_delay",
-    "def_transition",
-    "defensive_crisis",
-    "fast_counter",
-    "goalie_distribution",
-    "high_line",
-    "possession_lost",
-    "pressing_trap"
-   ],
-   "moments": {
-    "ball_won": 5,
-    "cluster": 3,
-    "pass": 2,
-    "restart": 4
+  "all": {
+   "k": 5,
+   "silhouette": {
+    "2": 0.26,
+    "3": 0.264,
+    "4": 0.295,
+    "5": 0.302,
+    "6": 0.256,
+    "7": 0.26,
+    "8": 0.272
    },
-   "typical": [
-    [
-     "Abstand blue_2 – blue_3",
-     1.52,
-     "niedrig"
-    ],
-    [
-     "mittleres x der blauen Feldspieler",
-     -2.55,
-     "niedrig"
-    ],
-    [
-     "mittlerer Abstand aller 6 Roboter zum Ball",
-     2.66,
-     "niedrig"
-    ]
+   "ari_expert": 0.046,
+   "clusters": [
+    {
+     "cluster": 1,
+     "n": 8,
+     "boards": [],
+     "moments": {
+      "ball_won": 4,
+      "clearance": 1,
+      "cluster": 1,
+      "restart": 2
+     },
+     "typical": [
+      [
+       "Rote zwischen Ball und eigenem Tor",
+       2.88,
+       "hoch"
+      ],
+      [
+       "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
+       4.16,
+       "hoch"
+      ],
+      [
+       "mittleres x der blauen Feldspieler",
+       1.82,
+       "hoch"
+      ]
+     ],
+     "words": [
+      "deep",
+      "opponent",
+      "half",
+      "scored",
+      "successful",
+      "transition",
+      "numbers"
+     ],
+     "expert_votes": {
+      "GEGENANGRIFF": 3,
+      "VERTEIDIGUNG": 3,
+      "ANGRIFF": 2
+     },
+     "proposal": {
+      "name": "GEGENANGRIFF",
+      "share": "3/8"
+     }
+    },
+    {
+     "cluster": 2,
+     "n": 22,
+     "boards": [
+      "contain_delay",
+      "def_transition",
+      "defensive_crisis",
+      "fast_counter",
+      "goalie_distribution",
+      "high_line",
+      "possession_lost",
+      "pressing_trap"
+     ],
+     "moments": {
+      "ball_won": 5,
+      "cluster": 3,
+      "pass": 2,
+      "restart": 4
+     },
+     "typical": [
+      [
+       "Abstand blue_2 – blue_3",
+       1.52,
+       "niedrig"
+      ],
+      [
+       "mittleres x der blauen Feldspieler",
+       -2.55,
+       "niedrig"
+      ],
+      [
+       "mittlerer Abstand aller 6 Roboter zum Ball",
+       2.66,
+       "niedrig"
+      ]
+     ],
+     "words": [
+      "near",
+      "half",
+      "deep",
+      "defensive",
+      "goal",
+      "scored",
+      "failure"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 14,
+      "SPIELAUFBAU": 4,
+      "UNTER_BEDROHUNG": 2,
+      "ZUSAMMENBALLUNG": 2
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "14/22"
+     }
+    },
+    {
+     "cluster": 3,
+     "n": 10,
+     "boards": [],
+     "moments": {
+      "ball_won": 8,
+      "pass": 1,
+      "restart": 1
+     },
+     "typical": [
+      [
+       "mittlerer Abstand aller 6 Roboter zum Ball",
+       4.36,
+       "hoch"
+      ],
+      [
+       "Abstand Torwart zum eigenen Tor",
+       2.29,
+       "hoch"
+      ],
+      [
+       "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
+       -4.36,
+       "niedrig"
+      ]
+     ],
+     "words": [
+      "near",
+      "deep",
+      "half",
+      "goal",
+      "scored",
+      "defensive",
+      "failure"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 8,
+      "UNTER_BEDROHUNG": 2
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "8/10"
+     }
+    },
+    {
+     "cluster": 4,
+     "n": 6,
+     "boards": [
+      "attack_center",
+      "attack_wing",
+      "default",
+      "long_shot",
+      "overload",
+      "wing_switch"
+     ],
+     "moments": {},
+     "typical": [
+      [
+       "mittleres x der roten Spieler",
+       2.63,
+       "hoch"
+      ],
+      [
+       "Abstand nächster Blauer zum Ball",
+       2.99,
+       "hoch"
+      ],
+      [
+       "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
+       2.06,
+       "hoch"
+      ]
+     ],
+     "words": [
+      "half",
+      "center",
+      "wing",
+      "away",
+      "goal",
+      "line",
+      "open"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 3,
+      "ANGRIFF": 2,
+      "SPIELAUFBAU": 1
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "3/6"
+     }
+    },
+    {
+     "cluster": 5,
+     "n": 1,
+     "boards": [
+      "deep_cross"
+     ],
+     "moments": {},
+     "typical": [
+      [
+       "roter minus blauer Abstand zum Ball (positiv = Blau näher)",
+       -7.16,
+       "niedrig"
+      ],
+      [
+       "Abstand nächster Blauer zum Ball",
+       7.16,
+       "hoch"
+      ],
+      [
+       "mittlerer Abstand aller 6 Roboter zum Ball",
+       5.67,
+       "hoch"
+      ]
+     ],
+     "words": [
+      "cross",
+      "attacks",
+      "post",
+      "goal",
+      "corner",
+      "about",
+      "short"
+     ],
+     "expert_votes": {
+      "VERTEIDIGUNG": 1
+     },
+     "proposal": {
+      "name": "VERTEIDIGUNG",
+      "share": "1/1"
+     }
+    }
    ],
-   "words": [
-    "near",
-    "half",
-    "deep",
-    "defensive",
-    "goal",
-    "scored",
-    "failure"
-   ]
-  },
-  {
-   "cluster": 3,
-   "n": 10,
-   "boards": [],
-   "moments": {
-    "ball_won": 8,
-    "pass": 1,
-    "restart": 1
-   },
-   "typical": [
-    [
-     "mittlerer Abstand aller 6 Roboter zum Ball",
-     4.36,
-     "hoch"
-    ],
-    [
-     "Abstand Torwart zum eigenen Tor",
-     2.29,
-     "hoch"
-    ],
-    [
-     "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
-     -4.36,
-     "niedrig"
-    ]
-   ],
-   "words": [
-    "near",
-    "deep",
-    "half",
-    "goal",
-    "scored",
-    "defensive",
-    "failure"
-   ]
-  },
-  {
-   "cluster": 4,
-   "n": 6,
-   "boards": [
-    "attack_center",
-    "attack_wing",
-    "default",
-    "long_shot",
-    "overload",
-    "wing_switch"
-   ],
-   "moments": {},
-   "typical": [
-    [
-     "mittleres x der roten Spieler",
-     2.63,
-     "hoch"
-    ],
-    [
-     "Abstand nächster Blauer zum Ball",
-     2.99,
-     "hoch"
-    ],
-    [
-     "Ball x (−4,5 eigenes Tor … +4,5 gegnerisches Tor)",
-     2.06,
-     "hoch"
-    ]
-   ],
-   "words": [
-    "half",
-    "center",
-    "wing",
-    "away",
-    "goal",
-    "line",
-    "open"
-   ]
-  },
-  {
-   "cluster": 5,
-   "n": 1,
-   "boards": [
-    "deep_cross"
-   ],
-   "moments": {},
-   "typical": [
-    [
-     "roter minus blauer Abstand zum Ball (positiv = Blau näher)",
-     -7.16,
-     "niedrig"
-    ],
-    [
-     "Abstand nächster Blauer zum Ball",
-     7.16,
-     "hoch"
-    ],
-    [
-     "mittlerer Abstand aller 6 Roboter zum Ball",
-     5.67,
-     "hoch"
-    ]
-   ],
-   "words": [
-    "cross",
-    "attacks",
-    "post",
-    "goal",
-    "corner",
-    "about",
-    "short"
-   ]
+   "detection_share": {
+    "4": 41,
+    "1": 7,
+    "2": 81,
+    "5": 1
+   }
   }
- ],
- "detection_share": {
-  "4": 41,
-  "1": 7,
-  "2": 81,
-  "5": 1
  },
- "match": "3vs3_attack_center_strat_aggro_20261126_011232"
+ "styles": {
+  "NORMAL": 123,
+  "DRÜCKEN": 7
+ }
 }

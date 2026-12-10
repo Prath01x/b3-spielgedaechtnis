@@ -1,0 +1,652 @@
+{
+ "3vs3_default": {
+  "key": "32364c9173cb",
+  "model": "qwen3:14b",
+  "short": "default",
+  "source": "Taktiktafel",
+  "klasse": "SPIELAUFBAU",
+  "prinzipien": [
+   "P-C1",
+   "P-C2",
+   "P-A3"
+  ],
+  "begruendung": "Ball is in midfield (0.0, 0.0), both teams are equidistant and in their own halves — blue builds play with central control and spacing.",
+  "seconds": 54.9
+ },
+ "3vs3_attack_center": {
+  "key": "6566dd6c6bc3",
+  "model": "qwen3:14b",
+  "short": "attack_center",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D2",
+   "P-D6"
+  ],
+  "begruendung": "Red has the ball in their half and is moving toward the blue goal, with blue players needing to position between the ball and their own goal to defend.",
+  "seconds": 70.8
+ },
+ "3vs3_attack_wing": {
+  "key": "962a02ac33ee",
+  "model": "qwen3:14b",
+  "short": "attack_wing",
+  "source": "Taktiktafel",
+  "klasse": "ANGRIFF",
+  "prinzipien": [
+   "P-A7",
+   "P-C3"
+  ],
+  "begruendung": "Blue attacks from the left wing with a narrow shooting angle, and the ball is deep in red's half.",
+  "seconds": 42.7
+ },
+ "3vs3_contain_delay": {
+  "key": "bcd1294378dd",
+  "model": "qwen3:14b",
+  "short": "contain_delay",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has possession in midfield and is pressing toward Blue's goal; Blue must zone-defend and hold positions between the ball and own goal.",
+  "seconds": 49.7
+ },
+ "3vs3_deep_cross": {
+  "key": "ba4b4bb9e0cf",
+  "model": "qwen3:14b",
+  "short": "deep_cross",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D6a",
+   "P-D1",
+   "P-D3"
+  ],
+  "begruendung": "Red has the ball in their half and is preparing to cross, with two defenders targeting the goal posts; blue is defending and must block the shot and prevent the cross from being successful.",
+  "seconds": 59.0
+ },
+ "3vs3_def_transition": {
+  "key": "852649aa9b1b",
+  "model": "qwen3:14b",
+  "short": "def_transition",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D4",
+   "P-D1",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in their half, and blue is outnumbered and out of position with their bots far from the ball and goal.",
+  "seconds": 69.0
+ },
+ "3vs3_defensive_crisis": {
+  "key": "b6fafcdd8652",
+  "model": "qwen3:14b",
+  "short": "defensive_crisis",
+  "source": "Taktiktafel",
+  "klasse": "UNTER_BEDROHUNG",
+  "prinzipien": [
+   "P-D3",
+   "P-D6a"
+  ],
+  "begruendung": "Red_1 is on the ball and positioned to shoot directly at the goal, with blue_1 (the goalie) being 0.9m away and blue_2 0.6m away — blue is outnumbered and out of position near the goal.",
+  "seconds": 64.0
+ },
+ "3vs3_fast_counter": {
+  "key": "4d693dfd406f",
+  "model": "qwen3:14b",
+  "short": "fast_counter",
+  "source": "Taktiktafel",
+  "klasse": "SPIELAUFBAU",
+  "prinzipien": [
+   "P-A1",
+   "P-A2",
+   "P-D4"
+  ],
+  "begruendung": "Blue has possession in its own half with blue_1 near the ball and free time to act, while red_2 and red_3 are far upfield and out of reach, creating a clear opportunity to build up play.",
+  "seconds": 62.2
+ },
+ "3vs3_goalie_distribution": {
+  "key": "12e4cd7b2bdf",
+  "model": "qwen3:14b",
+  "short": "goalie_distribution",
+  "source": "Taktiktafel",
+  "klasse": "SPIELAUFBAU",
+  "prinzipien": [
+   "P-A3",
+   "P-C2"
+  ],
+  "begruendung": "Blue has possession in its own half with blue_1 on the ball, and blue_2 is unmarked on the left wing — a free pass option is available for building play.",
+  "seconds": 52.6
+ },
+ "3vs3_high_line": {
+  "key": "5f804c1983f9",
+  "model": "qwen3:14b",
+  "short": "high_line",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D6",
+   "P-D4"
+  ],
+  "begruendung": "Red has the ball in blue's half, and blue must reorganize to prevent a counterattack, requiring zone defense and deep cover.",
+  "seconds": 51.5
+ },
+ "3vs3_long_shot": {
+  "key": "c6b2878db3db",
+  "model": "qwen3:14b",
+  "short": "long_shot",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4"
+  ],
+  "begruendung": "Red has possession in their half with a clear shot on goal; blue bots are positioned on their own goal line, needing to close the distance to challenge.",
+  "seconds": 49.4
+ },
+ "3vs3_overload": {
+  "key": "aaf24604efd0",
+  "model": "qwen3:14b",
+  "short": "overload",
+  "source": "Taktiktafel",
+  "klasse": "ANGRIFF",
+  "prinzipien": [
+   "P-A5",
+   "P-A3b",
+   "P-C1"
+  ],
+  "begruendung": "Blue has a numbers advantage near the ball (2v1) in red's half, and the ball is positioned centrally, allowing for a direct attack toward the red goal.",
+  "seconds": 53.5
+ },
+ "3vs3_possession_lost": {
+  "key": "25f3c7cd9767",
+  "model": "qwen3:14b",
+  "short": "possession_lost",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in their half and is advancing toward the blue goal, while blue's bots are out of position and the goalie is far from the action.",
+  "seconds": 52.7
+ },
+ "emp_empirical-proven_ball_won_000": {
+  "key": "e40a73f22e74",
+  "model": "qwen3:14b",
+  "short": "U000",
+  "source": "Umschaltmoment",
+  "klasse": "GEGENANGRIFF",
+  "prinzipien": [
+   "P-T1",
+   "P-A3b",
+   "P-A7"
+  ],
+  "begruendung": "Blue has just won the ball in the opponent's half with blue_2 closest to the ball, and there is open space toward the RED goal for a fast counterattack.",
+  "seconds": 55.0
+ },
+ "3vs3_pressing_trap": {
+  "key": "67bb9324da96",
+  "model": "qwen3:14b",
+  "short": "pressing_trap",
+  "source": "Taktiktafel",
+  "klasse": "UNTER_BEDROHUNG",
+  "prinzipien": [
+   "P-A8",
+   "P-D1",
+   "P-T2"
+  ],
+  "begruendung": "Blue_1 is under pressure from red_1 and red_2, and red_3 blocks passing lanes, creating a dangerous situation near the blue goal.",
+  "seconds": 54.0
+ },
+ "3vs3_wing_switch": {
+  "key": "d078d1ff2cb6",
+  "model": "qwen3:14b",
+  "short": "wing_switch",
+  "source": "Taktiktafel",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D2",
+   "P-D6"
+  ],
+  "begruendung": "Red has the ball in midfield and is advancing toward the blue goal, with blue players positioned to block passing lanes and defend the goal.",
+  "seconds": 50.5
+ },
+ "emp_empirical-proven_ball_won_001": {
+  "key": "9b0ed5c16e05",
+  "model": "qwen3:14b",
+  "short": "U001",
+  "source": "Umschaltmoment",
+  "klasse": "GEGENANGRIFF",
+  "prinzipien": [
+   "P-T1",
+   "P-A3b",
+   "P-A7"
+  ],
+  "begruendung": "Blue has just won the ball in the opponent's half with a clear path to the goal, and there is open space for a fast counterattack.",
+  "seconds": 53.6
+ },
+ "emp_empirical-proven_ball_won_002": {
+  "key": "83bdfbacb92b",
+  "model": "qwen3:14b",
+  "short": "U002",
+  "source": "Umschaltmoment",
+  "klasse": "GEGENANGRIFF",
+  "prinzipien": [
+   "P-T1",
+   "P-A3b",
+   "P-A7"
+  ],
+  "begruendung": "Blue has just won the ball in the opponent's half with blue_2 closest to the ball, and there is open space toward the RED goal for a fast counterattack.",
+  "seconds": 54.0
+ },
+ "emp_empirical-proven_ball_won_003": {
+  "key": "28814b005003",
+  "model": "qwen3:14b",
+  "short": "U003",
+  "source": "Umschaltmoment",
+  "klasse": "ANGRIFF",
+  "prinzipien": [
+   "P-A3b",
+   "P-C1"
+  ],
+  "begruendung": "The ball is deep in the opponent's half (X=4.4), and blue_2 is the closest blue bot (0.4m) with possession. This aligns with an attacking situation where the ball is in the opponent's half and blue has control.",
+  "seconds": 60.7
+ },
+ "emp_empirical-proven_clearance_004": {
+  "key": "7003448d05f4",
+  "model": "qwen3:14b",
+  "short": "U004",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D5",
+   "P-D4",
+   "P-D1"
+  ],
+  "begruendung": "Blue is outnumbered near the ball (1 blue vs 2 red within 2m) and must defend against a red attack in their own half.",
+  "seconds": 54.1
+ },
+ "emp_empirical-proven_cluster_005": {
+  "key": "54f9f42ae1eb",
+  "model": "qwen3:14b",
+  "short": "U005",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D5",
+   "P-D1",
+   "P-D3"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue is outnumbered near the ball (2 red vs 1 blue within 2m), requiring defensive positioning between the ball and the goal.",
+  "seconds": 56.8
+ },
+ "emp_empirical-proven_restart_007": {
+  "key": "6fbec101fd07",
+  "model": "qwen3:14b",
+  "short": "U007",
+  "source": "Umschaltmoment",
+  "klasse": "ANGRIFF",
+  "prinzipien": [
+   "P-A3b",
+   "P-C1"
+  ],
+  "begruendung": "The ball is in the opponent's half near the goal, and blue has possession with a bot (blue_2) close to the ball, indicating an attacking situation.",
+  "seconds": 47.8
+ },
+ "emp_empirical-proven_restart_008": {
+  "key": "4c4f6cb9e740",
+  "model": "qwen3:14b",
+  "short": "U008",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue is outnumbered near the ball. Blue must zone-defend and position bots between the ball and their own goal, with deep cover ready to intercept a potential counterattack.",
+  "seconds": 60.8
+ },
+ "emp_regression-anti_ball_won_009": {
+  "key": "36335f1f3181",
+  "model": "qwen3:14b",
+  "short": "U009",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in Blue's half, and Blue's bots are not positioned between the ball and their own goal, indicating a defensive failure.",
+  "seconds": 48.9
+ },
+ "emp_regression-anti_ball_won_010": {
+  "key": "07b003fdc6b9",
+  "model": "qwen3:14b",
+  "short": "U010",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in Blue's half near the Blue goal, and Blue is outnumbered and out of position, indicating a defensive situation.",
+  "seconds": 48.6
+ },
+ "emp_regression-anti_ball_won_011": {
+  "key": "8b83815fae9d",
+  "model": "qwen3:14b",
+  "short": "U011",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue is outnumbered near the goal with no deep cover positioned to intercept a potential counterattack.",
+  "seconds": 50.4
+ },
+ "emp_regression-anti_ball_won_012": {
+  "key": "9cd4a55c85d7",
+  "model": "qwen3:14b",
+  "short": "U012",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in Blue's half, and Blue's bots are not positioned between the ball and their own goal, indicating a defensive failure.",
+  "seconds": 50.3
+ },
+ "emp_regression-anti_ball_won_013": {
+  "key": "08cf16d95d65",
+  "model": "qwen3:14b",
+  "short": "U013",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue's bots are not positioned between the ball and their own goal, indicating a defensive failure.",
+  "seconds": 49.4
+ },
+ "emp_regression-anti_ball_won_014": {
+  "key": "bc65bad77481",
+  "model": "qwen3:14b",
+  "short": "U014",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in Blue's half, and Blue's bots are not positioned between the ball and their own goal, indicating a defensive failure.",
+  "seconds": 48.7
+ },
+ "emp_regression-anti_ball_won_015": {
+  "key": "b6642841758c",
+  "model": "qwen3:14b",
+  "short": "U015",
+  "source": "Umschaltmoment",
+  "klasse": "UNTER_BEDROHUNG",
+  "prinzipien": [
+   "P-D4",
+   "P-D2",
+   "P-D1"
+  ],
+  "begruendung": "Blue is outnumbered near the ball (1 red vs 0 blue within 2m), and the goalie is far from the action, leaving the goal vulnerable to a fast counterattack.",
+  "seconds": 58.3
+ },
+ "emp_regression-anti_ball_won_016": {
+  "key": "5b568ebbaf82",
+  "model": "qwen3:14b",
+  "short": "U016",
+  "source": "Umschaltmoment",
+  "klasse": "UNTER_BEDROHUNG",
+  "prinzipien": [
+   "P-D5",
+   "P-D4",
+   "P-D3"
+  ],
+  "begruendung": "Blue is outnumbered near its own goal, with red_3 closest to the ball and red having a numbers advantage, while blue_1 is far from the ball and the goal.",
+  "seconds": 56.0
+ },
+ "emp_regression-anti_ball_won_017": {
+  "key": "c9813744326f",
+  "model": "qwen3:14b",
+  "short": "U017",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D4",
+   "P-D1",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue's goalie is far from the action, indicating a defensive situation where Blue must position itself between the ball and its own goal.",
+  "seconds": 55.5
+ },
+ "emp_regression-anti_ball_won_018": {
+  "key": "e0340edba4ed",
+  "model": "qwen3:14b",
+  "short": "U018",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning bots between the ball and own goal.",
+  "seconds": 57.0
+ },
+ "emp_regression-anti_ball_won_019": {
+  "key": "c0a594bb1598",
+  "model": "qwen3:14b",
+  "short": "U019",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning bots between the ball and own goal.",
+  "seconds": 57.1
+ },
+ "emp_regression-anti_ball_won_020": {
+  "key": "8fa501519dcc",
+  "model": "qwen3:14b",
+  "short": "U020",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in Blue's half, and Blue is outnumbered near the ball — Blue must defend by blocking passing lanes and positioning deep cover.",
+  "seconds": 50.0
+ },
+ "emp_regression-anti_ball_won_021": {
+  "key": "52ebb8bdc5f6",
+  "model": "qwen3:14b",
+  "short": "U021",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball deep in Blue's half, and Blue is outnumbered near the goal with no deep cover positioned to intercept a potential counterattack.",
+  "seconds": 50.0
+ },
+ "emp_regression-anti_cluster_022": {
+  "key": "143a24839454",
+  "model": "qwen3:14b",
+  "short": "U022",
+  "source": "Umschaltmoment",
+  "klasse": "ZUSAMMENBALLUNG",
+  "prinzipien": [
+   "P-C2",
+   "P-C2a",
+   "P-D5"
+  ],
+  "begruendung": "Blue_1 und blue_2 sind nur 0.4m voneinander entfernt, was zu taktischer Verstopfung führt und die Optionen begrenzt, während der Ball in Blaus Halbfeld liegt und von Blue kontrolliert wird.",
+  "seconds": 68.5
+ },
+ "emp_regression-anti_cluster_023": {
+  "key": "ab8f4bb61eb7",
+  "model": "qwen3:14b",
+  "short": "U023",
+  "source": "Umschaltmoment",
+  "klasse": "ZUSAMMENBALLUNG",
+  "prinzipien": [
+   "P-C2",
+   "P-C2a",
+   "P-D5"
+  ],
+  "begruendung": "Blue_2 und blue_3 sind nur 0.4m voneinander entfernt, was zu taktischer Verstopfung führt und die Optionen begrenzt, während der Ball in Blaus Halbfeld liegt und von Blue kontrolliert wird.",
+  "seconds": 70.0
+ },
+ "emp_regression-anti_cluster_024": {
+  "key": "6086441b73cb",
+  "model": "qwen3:14b",
+  "short": "U024",
+  "source": "Umschaltmoment",
+  "klasse": "SPIELAUFBAU",
+  "prinzipien": [
+   "P-C2",
+   "P-A5"
+  ],
+  "begruendung": "Blue has possession in its own half with a numbers advantage near the ball, but blue_2 and blue_3 are clustered, limiting options for play progression.",
+  "seconds": 50.9
+ },
+ "emp_regression-anti_pass_025": {
+  "key": "b9eff33d110e",
+  "model": "qwen3:14b",
+  "short": "U025",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D5",
+   "P-D4"
+  ],
+  "begruendung": "Blue defends in its own half as red has the ball near the blue goal, and blue players must position between the ball and their own goal.",
+  "seconds": 50.6
+ },
+ "emp_regression-anti_pass_026": {
+  "key": "4cc1ff6ab2ce",
+  "model": "qwen3:14b",
+  "short": "U026",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D5",
+   "P-D4",
+   "P-D1"
+  ],
+  "begruendung": "Blue defends in its own half as red has the ball near the blue goal, and blue is outnumbered in the critical area.",
+  "seconds": 52.0
+ },
+ "emp_regression-anti_pass_027": {
+  "key": "a0bd418ab0ae",
+  "model": "qwen3:14b",
+  "short": "U027",
+  "source": "Umschaltmoment",
+  "klasse": "SPIELAUFBAU",
+  "prinzipien": [
+   "P-A5",
+   "P-A3"
+  ],
+  "begruendung": "Blue has possession in its own half with a numbers advantage and a free teammate (blue_3) positioned to receive a pass.",
+  "seconds": 49.3
+ },
+ "emp_regression-anti_restart_028": {
+  "key": "2da9730862ff",
+  "model": "qwen3:14b",
+  "short": "U028",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Blue defends against a red attack in its own half, with the ball near the Blue goal and Red in a better position to attack.",
+  "seconds": 50.7
+ },
+ "emp_regression-anti_restart_029": {
+  "key": "68f641a4a496",
+  "model": "qwen3:14b",
+  "short": "U029",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball near its own goal.",
+  "seconds": 49.8
+ },
+ "emp_regression-anti_restart_030": {
+  "key": "8992900166ca",
+  "model": "qwen3:14b",
+  "short": "U030",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Red has the ball in Blue's half, and Blue's bots are not positioned between the ball and their own goal, indicating a defensive failure.",
+  "seconds": 50.0
+ },
+ "emp_regression-anti_restart_031": {
+  "key": "b0b47ecae8f2",
+  "model": "qwen3:14b",
+  "short": "U031",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D4",
+   "P-D5"
+  ],
+  "begruendung": "Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball deep in its own half.",
+  "seconds": 49.3
+ },
+ "emp_regression-anti_restart_032": {
+  "key": "ee1bc197e7af",
+  "model": "qwen3:14b",
+  "short": "U032",
+  "source": "Umschaltmoment",
+  "klasse": "VERTEIDIGUNG",
+  "prinzipien": [
+   "P-D1",
+   "P-D5",
+   "P-D4"
+  ],
+  "begruendung": "Blue defends in its own half as Red has just scored, and Blue is under pressure with the ball deep in its own half.",
+  "seconds": 49.5
+ }
+}

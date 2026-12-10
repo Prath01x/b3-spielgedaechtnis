@@ -1,131 +1,131 @@
-t_s,class,status,score,state,time_left_s
-4.3,4,playing,0:0,Unentschieden,596
-8.2,4,playing,0:0,Unentschieden,592
-11.9,4,playing,0:0,Unentschieden,588
-15.3,1,playing,0:0,Unentschieden,585
-19.3,1,playing,0:0,Unentschieden,581
-23.3,4,playing,0:0,Unentschieden,577
-27.4,4,playing,0:0,Unentschieden,573
-31.4,2,playing,0:0,Unentschieden,569
-35.3,2,playing,0:0,Unentschieden,565
-39.3,2,foul_penalty,0:0,Unentschieden,561
-54.7,2,playing,0:0,Unentschieden,545
-59.0,2,playing,0:0,Unentschieden,541
-63.2,2,playing,0:0,Unentschieden,537
-67.3,2,playing,0:0,Unentschieden,533
-71.3,2,playing,0:0,Unentschieden,529
-75.5,2,playing,0:0,Unentschieden,525
-79.6,2,playing,0:0,Unentschieden,521
-83.8,2,playing,0:0,Unentschieden,516
-87.9,2,playing,0:0,Unentschieden,512
-91.9,2,playing,0:0,Unentschieden,508
-96.1,2,foul_penalty,0:0,Unentschieden,504
-101.1,2,playing,0:0,Unentschieden,499
-105.3,2,playing,0:0,Unentschieden,495
-109.1,2,playing,0:0,Unentschieden,491
-113.0,2,playing,0:0,Unentschieden,487
-116.9,2,playing,0:0,Unentschieden,483
-120.7,2,playing,0:0,Unentschieden,479
-124.6,2,playing,0:0,Unentschieden,476
-128.4,2,playing,0:0,Unentschieden,472
-132.3,2,foul_penalty,0:0,Unentschieden,468
-137.1,4,playing,0:0,Unentschieden,463
-141.4,2,playing,0:0,Unentschieden,459
-145.5,2,playing,0:0,Unentschieden,455
-149.8,2,ball_out,0:0,Unentschieden,450
-165.5,2,playing,0:0,Unentschieden,435
-170.0,2,ball_out,0:0,Unentschieden,430
-172.3,2,playing,0:0,Unentschieden,428
-176.6,2,ball_out,0:0,Unentschieden,424
-178.4,2,ball_out,0:0,Unentschieden,422
-182.5,2,playing,0:0,Unentschieden,418
-186.9,2,ball_out,0:0,Unentschieden,413
-191.2,2,playing,0:0,Unentschieden,409
-195.5,2,ball_out,0:0,Unentschieden,405
-197.7,2,ball_out,0:0,Unentschieden,402
-201.6,2,playing,0:0,Unentschieden,399
-205.9,2,ball_out,0:0,Unentschieden,394
-208.3,2,playing,0:0,Unentschieden,392
-213.0,2,ball_out,0:0,Unentschieden,387
-217.3,2,playing,0:0,Unentschieden,383
-221.7,2,foul_penalty,0:0,Unentschieden,378
-225.7,4,playing,0:0,Unentschieden,374
-230.0,4,playing,0:0,Unentschieden,370
-233.8,2,ball_out,0:0,Unentschieden,366
-237.7,4,ball_out,0:0,Unentschieden,362
-241.4,2,playing,0:0,Unentschieden,359
-245.7,2,ball_out,0:0,Unentschieden,354
-249.7,2,playing,0:0,Unentschieden,350
-254.2,2,foul_penalty,0:0,Unentschieden,346
-259.4,2,playing,0:0,Unentschieden,341
-263.9,4,playing,0:0,Unentschieden,336
-267.8,2,playing,0:0,Unentschieden,332
-272.2,2,ball_out,0:0,Unentschieden,328
-276.5,4,playing,0:0,Unentschieden,324
-280.4,2,ball_out,0:0,Unentschieden,320
-284.8,4,playing,0:0,Unentschieden,315
-289.3,2,ball_out,0:0,Unentschieden,311
-293.4,4,playing,0:0,Unentschieden,307
-297.9,2,ball_out,0:0,Unentschieden,302
-302.4,4,playing,0:0,Unentschieden,298
-306.7,2,ball_out,0:0,Unentschieden,293
-311.3,4,playing,0:0,Unentschieden,289
-315.8,2,ball_out,0:0,Unentschieden,284
-320.2,2,playing,0:0,Unentschieden,280
-324.8,2,ball_out,0:0,Unentschieden,275
-329.0,4,playing,0:0,Unentschieden,271
-333.3,2,playing,0:0,Unentschieden,267
-337.8,4,playing,0:0,Unentschieden,262
-342.3,2,playing,0:0,Unentschieden,258
-346.8,4,playing,0:0,Unentschieden,253
-351.4,1,playing,0:0,Unentschieden,249
-356.1,4,playing,0:0,Unentschieden,244
-360.7,1,playing,0:0,Unentschieden,239
-365.3,4,playing,0:0,Unentschieden,235
-369.9,1,playing,0:0,Unentschieden,230
-374.4,1,playing,0:0,Unentschieden,226
-379.1,1,playing,0:0,Unentschieden,221
-383.6,2,playing,0:0,Unentschieden,216
-388.2,2,playing,0:0,Unentschieden,212
-392.6,2,playing,0:0,Unentschieden,207
-397.1,2,playing,0:0,Unentschieden,203
-401.6,2,playing,0:0,Unentschieden,199
-405.9,2,playing,0:0,Unentschieden,194
-409.9,2,playing,0:0,Unentschieden,190
-414.4,2,playing,0:0,Unentschieden,186
-419.0,2,playing,0:0,Unentschieden,181
-423.4,2,corner_kick_in,0:0,Unentschieden,177
-440.1,4,playing,0:0,Unentschieden,160
-445.1,2,foul_penalty,0:0,Unentschieden,155
-450.7,5,ball_out,0:0,Unentschieden,149
-455.5,4,playing,0:0,Unentschieden,145
-460.2,4,ball_out,0:0,Unentschieden,140
-464.1,4,playing,0:0,Unentschieden,136
-468.3,4,ball_out,0:0,Unentschieden,132
-472.7,4,playing,0:0,Unentschieden,127
-477.5,4,ball_out,0:0,Unentschieden,123
-481.4,4,ball_out,0:0,Unentschieden,119
-485.0,4,playing,0:0,Unentschieden,115
-489.4,4,ball_out,0:0,Unentschieden,111
-493.2,4,playing,0:0,Unentschieden,107
-497.8,4,ball_out,0:0,Unentschieden,102
-501.9,4,ball_out,0:0,Unentschieden,98
-506.0,4,playing,0:0,Unentschieden,94
-510.6,4,ball_out,0:0,Unentschieden,89
-514.6,4,playing,0:0,Unentschieden,86
-518.9,4,ball_out,0:0,Unentschieden,81
-522.9,4,playing,0:0,Unentschieden,77
-527.0,2,ball_out,0:0,Unentschieden,73
-531.0,4,ball_out,0:0,Unentschieden,69
-534.5,2,playing,0:0,Unentschieden,66
-538.6,2,ball_out,0:0,Unentschieden,62
-542.2,2,ball_out,0:0,Unentschieden,58
-546.5,4,foul_penalty,0:0,Unentschieden,54
-550.6,2,goal_kick,0:0,Unentschieden,49
-568.9,2,playing,0:1,Rückstand,31
-573.5,4,playing,0:1,Rückstand,27
-577.7,2,playing,0:1,Rückstand,22
-582.0,2,playing,0:1,Rückstand,18
-586.3,2,playing,0:1,Rückstand,14
-590.6,2,playing,0:1,Rückstand,9
-595.8,2,ball_out,0:1,Rückstand,4
+t_s,class_boards,class_all,status,score,time_left_s,state,phase,style
+4.3,2,4,playing,0:0,596,Unentschieden,Spiel läuft,NORMAL
+8.2,2,4,playing,0:0,592,Unentschieden,Spiel läuft,NORMAL
+11.9,2,4,playing,0:0,588,Unentschieden,Spiel läuft,NORMAL
+15.3,2,1,playing,0:0,585,Unentschieden,Spiel läuft,NORMAL
+19.3,2,1,playing,0:0,581,Unentschieden,Spiel läuft,NORMAL
+23.3,2,4,playing,0:0,577,Unentschieden,Spiel läuft,NORMAL
+27.4,2,4,playing,0:0,573,Unentschieden,Spiel läuft,NORMAL
+31.4,1,2,playing,0:0,569,Unentschieden,Spiel läuft,NORMAL
+35.3,1,2,playing,0:0,565,Unentschieden,Spiel läuft,NORMAL
+39.3,1,2,foul_penalty,0:0,561,Unentschieden,Spiel läuft,NORMAL
+54.7,1,2,playing,0:0,545,Unentschieden,Spiel läuft,NORMAL
+59.0,1,2,playing,0:0,541,Unentschieden,Spiel läuft,NORMAL
+63.2,1,2,playing,0:0,537,Unentschieden,Spiel läuft,NORMAL
+67.3,1,2,playing,0:0,533,Unentschieden,Spiel läuft,NORMAL
+71.3,1,2,playing,0:0,529,Unentschieden,Spiel läuft,NORMAL
+75.5,1,2,playing,0:0,525,Unentschieden,Spiel läuft,NORMAL
+79.6,1,2,playing,0:0,520,Unentschieden,Spiel läuft,NORMAL
+83.8,1,2,playing,0:0,516,Unentschieden,Spiel läuft,NORMAL
+87.9,1,2,playing,0:0,512,Unentschieden,Spiel läuft,NORMAL
+91.9,1,2,playing,0:0,508,Unentschieden,Spiel läuft,NORMAL
+96.1,1,2,foul_penalty,0:0,504,Unentschieden,Spiel läuft,NORMAL
+101.1,1,2,playing,0:0,499,Unentschieden,Spiel läuft,NORMAL
+105.3,1,2,playing,0:0,495,Unentschieden,Spiel läuft,NORMAL
+109.1,1,2,playing,0:0,491,Unentschieden,Spiel läuft,NORMAL
+113.0,1,2,playing,0:0,487,Unentschieden,Spiel läuft,NORMAL
+116.9,1,2,playing,0:0,483,Unentschieden,Spiel läuft,NORMAL
+120.7,1,2,playing,0:0,479,Unentschieden,Spiel läuft,NORMAL
+124.6,1,2,playing,0:0,475,Unentschieden,Spiel läuft,NORMAL
+128.4,1,2,playing,0:0,472,Unentschieden,Spiel läuft,NORMAL
+132.3,1,2,foul_penalty,0:0,468,Unentschieden,Spiel läuft,NORMAL
+137.1,2,4,playing,0:0,463,Unentschieden,Spiel läuft,NORMAL
+141.4,1,2,playing,0:0,459,Unentschieden,Spiel läuft,NORMAL
+145.5,1,2,playing,0:0,454,Unentschieden,Spiel läuft,NORMAL
+149.8,1,2,ball_out,0:0,450,Unentschieden,Spiel läuft,NORMAL
+165.5,1,2,playing,0:0,435,Unentschieden,Spiel läuft,NORMAL
+170.0,1,2,ball_out,0:0,430,Unentschieden,Spiel läuft,NORMAL
+172.3,1,2,playing,0:0,428,Unentschieden,Spiel läuft,NORMAL
+176.6,1,2,ball_out,0:0,423,Unentschieden,Spiel läuft,NORMAL
+178.4,1,2,ball_out,0:0,422,Unentschieden,Spiel läuft,NORMAL
+182.5,1,2,playing,0:0,417,Unentschieden,Spiel läuft,NORMAL
+186.9,1,2,ball_out,0:0,413,Unentschieden,Spiel läuft,NORMAL
+191.2,1,2,playing,0:0,409,Unentschieden,Spiel läuft,NORMAL
+195.5,1,2,ball_out,0:0,404,Unentschieden,Spiel läuft,NORMAL
+197.7,1,2,ball_out,0:0,402,Unentschieden,Spiel läuft,NORMAL
+201.6,1,2,playing,0:0,398,Unentschieden,Spiel läuft,NORMAL
+205.9,1,2,ball_out,0:0,394,Unentschieden,Spiel läuft,NORMAL
+208.3,1,2,playing,0:0,392,Unentschieden,Spiel läuft,NORMAL
+213.0,1,2,ball_out,0:0,387,Unentschieden,Spiel läuft,NORMAL
+217.3,1,2,playing,0:0,383,Unentschieden,Spiel läuft,NORMAL
+221.7,1,2,foul_penalty,0:0,378,Unentschieden,Spiel läuft,NORMAL
+225.7,2,4,playing,0:0,374,Unentschieden,Spiel läuft,NORMAL
+230.0,1,4,playing,0:0,370,Unentschieden,Spiel läuft,NORMAL
+233.8,1,2,ball_out,0:0,366,Unentschieden,Spiel läuft,NORMAL
+237.7,1,4,ball_out,0:0,362,Unentschieden,Spiel läuft,NORMAL
+241.4,1,2,playing,0:0,359,Unentschieden,Spiel läuft,NORMAL
+245.7,1,2,ball_out,0:0,354,Unentschieden,Spiel läuft,NORMAL
+249.7,1,2,playing,0:0,350,Unentschieden,Spiel läuft,NORMAL
+254.2,1,2,foul_penalty,0:0,346,Unentschieden,Spiel läuft,NORMAL
+259.4,1,2,playing,0:0,341,Unentschieden,Spiel läuft,NORMAL
+263.9,1,4,playing,0:0,336,Unentschieden,Spiel läuft,NORMAL
+267.8,1,2,playing,0:0,332,Unentschieden,Spiel läuft,NORMAL
+272.2,1,2,ball_out,0:0,328,Unentschieden,Spiel läuft,NORMAL
+276.5,1,4,playing,0:0,324,Unentschieden,Spiel läuft,NORMAL
+280.4,1,2,ball_out,0:0,320,Unentschieden,Spiel läuft,NORMAL
+284.8,1,4,playing,0:0,315,Unentschieden,Spiel läuft,NORMAL
+289.3,1,2,ball_out,0:0,311,Unentschieden,Spiel läuft,NORMAL
+293.4,1,4,playing,0:0,307,Unentschieden,Spiel läuft,NORMAL
+297.9,1,2,ball_out,0:0,302,Unentschieden,Spiel läuft,NORMAL
+302.4,1,4,playing,0:0,298,Unentschieden,Spiel läuft,NORMAL
+306.7,1,2,ball_out,0:0,293,Unentschieden,Spiel läuft,NORMAL
+311.3,1,4,playing,0:0,289,Unentschieden,Spiel läuft,NORMAL
+315.8,1,2,ball_out,0:0,284,Unentschieden,Spiel läuft,NORMAL
+320.2,1,2,playing,0:0,280,Unentschieden,Spiel läuft,NORMAL
+324.8,1,2,ball_out,0:0,275,Unentschieden,Spiel läuft,NORMAL
+329.0,1,4,playing,0:0,271,Unentschieden,Spiel läuft,NORMAL
+333.3,1,2,playing,0:0,267,Unentschieden,Spiel läuft,NORMAL
+337.8,1,4,playing,0:0,262,Unentschieden,Spiel läuft,NORMAL
+342.3,1,2,playing,0:0,258,Unentschieden,Spiel läuft,NORMAL
+346.8,2,4,playing,0:0,253,Unentschieden,Spiel läuft,NORMAL
+351.4,2,1,playing,0:0,249,Unentschieden,Spiel läuft,NORMAL
+356.1,2,4,playing,0:0,244,Unentschieden,Spiel läuft,NORMAL
+360.7,2,1,playing,0:0,239,Unentschieden,Spiel läuft,NORMAL
+365.3,1,4,playing,0:0,235,Unentschieden,Spiel läuft,NORMAL
+369.9,1,1,playing,0:0,230,Unentschieden,Spiel läuft,NORMAL
+374.4,1,1,playing,0:0,226,Unentschieden,Spiel läuft,NORMAL
+379.1,2,1,playing,0:0,221,Unentschieden,Spiel läuft,NORMAL
+383.6,1,2,playing,0:0,216,Unentschieden,Spiel läuft,NORMAL
+388.2,1,2,playing,0:0,212,Unentschieden,Spiel läuft,NORMAL
+392.6,1,2,playing,0:0,207,Unentschieden,Spiel läuft,NORMAL
+397.1,1,2,playing,0:0,203,Unentschieden,Spiel läuft,NORMAL
+401.6,1,2,playing,0:0,198,Unentschieden,Spiel läuft,NORMAL
+405.9,1,2,playing,0:0,194,Unentschieden,Spiel läuft,NORMAL
+409.9,1,2,playing,0:0,190,Unentschieden,Spiel läuft,NORMAL
+414.4,1,2,playing,0:0,186,Unentschieden,Spiel läuft,NORMAL
+419.0,1,2,playing,0:0,181,Unentschieden,Spiel läuft,NORMAL
+423.4,1,2,corner_kick_in,0:0,177,Unentschieden,Spiel läuft,NORMAL
+440.1,1,4,playing,0:0,160,Unentschieden,Spiel läuft,NORMAL
+445.1,1,2,foul_penalty,0:0,155,Unentschieden,Spiel läuft,NORMAL
+450.7,1,5,ball_out,0:0,149,Unentschieden,Spiel läuft,NORMAL
+455.5,1,4,playing,0:0,145,Unentschieden,Spiel läuft,NORMAL
+460.2,1,4,ball_out,0:0,140,Unentschieden,Spiel läuft,NORMAL
+464.1,1,4,playing,0:0,136,Unentschieden,Spiel läuft,NORMAL
+468.3,1,4,ball_out,0:0,132,Unentschieden,Spiel läuft,NORMAL
+472.7,1,4,playing,0:0,127,Unentschieden,Spiel läuft,NORMAL
+477.5,1,4,ball_out,0:0,122,Unentschieden,Spiel läuft,NORMAL
+481.4,1,4,ball_out,0:0,119,Unentschieden,Schlussphase,NORMAL
+485.0,1,4,playing,0:0,115,Unentschieden,Schlussphase,NORMAL
+489.4,1,4,ball_out,0:0,111,Unentschieden,Schlussphase,NORMAL
+493.2,1,4,playing,0:0,107,Unentschieden,Schlussphase,NORMAL
+497.8,1,4,ball_out,0:0,102,Unentschieden,Schlussphase,NORMAL
+501.9,1,4,ball_out,0:0,98,Unentschieden,Schlussphase,NORMAL
+506.0,1,4,playing,0:0,94,Unentschieden,Schlussphase,NORMAL
+510.6,1,4,ball_out,0:0,89,Unentschieden,Schlussphase,NORMAL
+514.6,1,4,playing,0:0,85,Unentschieden,Schlussphase,NORMAL
+518.9,1,4,ball_out,0:0,81,Unentschieden,Schlussphase,NORMAL
+522.9,1,4,playing,0:0,77,Unentschieden,Schlussphase,NORMAL
+527.0,1,2,ball_out,0:0,73,Unentschieden,Schlussphase,NORMAL
+531.0,1,4,ball_out,0:0,69,Unentschieden,Schlussphase,NORMAL
+534.5,1,2,playing,0:0,66,Unentschieden,Schlussphase,NORMAL
+538.6,1,2,ball_out,0:0,61,Unentschieden,Schlussphase,NORMAL
+542.2,1,2,ball_out,0:0,58,Unentschieden,Schlussphase,NORMAL
+546.5,1,4,foul_penalty,0:0,54,Unentschieden,Schlussphase,NORMAL
+550.6,1,2,goal_kick,0:0,49,Unentschieden,Schlussphase,NORMAL
+568.9,1,2,playing,0:1,31,Rückstand,Schlussphase,DRÜCKEN
+573.5,2,4,playing,0:1,27,Rückstand,Schlussphase,DRÜCKEN
+577.7,2,2,playing,0:1,22,Rückstand,Schlussphase,DRÜCKEN
+582.0,1,2,playing,0:1,18,Rückstand,Schlussphase,DRÜCKEN
+586.3,1,2,playing,0:1,14,Rückstand,Schlussphase,DRÜCKEN
+590.6,1,2,playing,0:1,9,Rückstand,Schlussphase,DRÜCKEN
+595.8,1,2,ball_out,0:1,4,Rückstand,Schlussphase,DRÜCKEN

@@ -13,19 +13,21 @@ Temporary repo until the code moves into the KICKERS git.
 
 Qwen (qwen2.5:3b) and the simulation stay unchanged.
 
-## Status (09.12.)
+## Status (10.12.)
 | Step | File | Status |
 |---|---|---|
 | Ground truth of 15 tactic boards + 32 Umschaltmomente (3vs3) | `cluster_boards.py` → `results/ground_truth.csv` | first version |
-| Cluster analysis (11 position features, Ward, silhouette) | `cluster_boards.py` → `results/clusters.json`, `cluster_view.html` | 5 classes, silhouette 0.30 |
-| Expert check / naming of the classes | `cluster_view.html` | open (prof) |
+| Cluster analysis (11 position features, Ward, silhouette): A = boards only, B = boards + moments | `cluster_boards.py` → `results/clusters.json`, `cluster_view.html` | draft 2 |
+| Football expert: LLM + soccer-knowledge power file + Expert analysis classifies every situation, proposes class names | `football_expert.py` → `results/expert_labels.json` | draft, prof confirms |
+| Equivalence class = situation class × game state (Führung/Unentschieden/Rückstand × Schlussphase → NORMAL/DRÜCKEN/SICHERN) | `cluster_boards.py` | draft |
 | Detection: class of the current situation + game state | `cluster_boards.py` → `results/detection.csv` | prototype on a 10-min match |
 | Rerun with the 18 revised boards | – | waiting for the boards |
 
 ## Files
 | File | What it does |
 |---|---|
-| `cluster_boards.py` | Classification card: ground truth, clustering, detection, writes `cluster_view.html` |
+| `cluster_boards.py` | Classification card: ground truth, clustering (A/B), expert comparison, game state, detection, writes `cluster_view.html` |
+| `football_expert.py` | The "football expert": local LLM (default `qwen3:14b` via Ollama) labels each situation with one of the prof's classes |
 | `game_memory.py` | Shared helpers: load test cases, position distance, retrieval, sample format |
 | `b3_memory_hook.py` | Live hook for the evaluator: swaps the most similar case into the samples (leave-one-out, goalie check) |
 | `repo_patch/r2k_evaluator_memory_hook.patch` | The 19-line change to `r2k_evaluator.py` that calls the hook (only active with `R2K_MEMORY=1`) |
@@ -38,7 +40,8 @@ Qwen (qwen2.5:3b) and the simulation stay unchanged.
 
 ## Run (WSL, with R2K-HSL in `/root/R2K-HSL`)
 ```bash
-python3 cluster_boards.py            # k chosen by silhouette (3..7)
+python3 football_expert.py          # once, ~1 min per situation on a laptop GPU, cached
+python3 cluster_boards.py            # k chosen by silhouette
 python3 cluster_boards.py --k 5 --match <RUN_ID>
 ```
 `R2K_SRC` overrides the repo path (default `/root/R2K-HSL/core/src`).
